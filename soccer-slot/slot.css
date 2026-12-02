@@ -832,10 +832,15 @@ h2 {
   display: flex;
   flex-direction: column;
 }
+/* 縦画面のまま、ゲームと同じ横長の比率で見る（オーナー） */
+#watch {
+  justify-content: center;
+}
 #watch iframe {
-  flex: 1;
   width: 100%;
+  aspect-ratio: 844 / 390;
   border: 0;
+  flex: none;
 }
 #watchBar {
   display: flex;
@@ -851,6 +856,16 @@ h2 {
   background: #11213d;
   padding: 4px 10px;
 }
+/* 試合を計算するエンジン：描く大きさが1pxだと止まるので、ふつうの大きさで画面の外に置く */
+iframe.simEng {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 844px;
+  height: 390px;
+  border: 0;
+  visibility: hidden;
+}
 #world {
   position: absolute;
   width: 1px;
@@ -859,4 +874,47 @@ h2 {
   top: -10px;
   border: 0;
   visibility: hidden;
+}
+
+/* 当たり演出（カットイン） */
+.cut {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 32%;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.85), rgba(40, 20, 0, 0.85));
+  border-top: 3px solid var(--gold);
+  border-bottom: 3px solid var(--gold);
+  animation: cutin 0.25s ease-out;
+  pointer-events: none;
+}
+.cut.c6 {
+  border-color: #fff;
+  background: linear-gradient(90deg, rgba(255, 60, 200, 0.85), rgba(60, 160, 255, 0.85));
+}
+.cut.crush {
+  border-color: #ff5a8a;
+  background: linear-gradient(90deg, rgba(120, 0, 40, 0.9), rgba(40, 0, 20, 0.9));
+}
+.cut img {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  object-position: top;
+}
+.cut b {
+  font-weight: 400;
+  font-size: 26px;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(255, 207, 74, 0.9);
+}
+@keyframes cutin {
+  from {
+    transform: translateX(-100%);
+  }
 }

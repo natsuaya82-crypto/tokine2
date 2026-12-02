@@ -463,6 +463,8 @@ async function yearSpin() {
           : `${YEARS[P.y]}の成長`
   drawReels(true)
   panel.className = 'panel' + (yk ? ' y' + yk : '')
+  // カットイン：大きい当たりの予告・成長期RUSH（野球人生スロットと同じく、割り込んでくる演出）
+  if (yk >= 5 || o.rush === 'in') await cutIn(o.rush === 'in' ? 'rush' : yk)
   await nap(yk ? 500 : 300)
   // 小さい順に止める（大きい当たりは最後まで回る）
   const order = [0, 1, 2, 3, 4, 5].sort((a, b) => o.tiers[a] - o.tiers[b] || a - b)
@@ -483,6 +485,22 @@ async function yearSpin() {
     const g = gradeOf(P.vals[i])
     $('reels').children[i].querySelector('.gv').innerHTML = `<b style="color:${g[2]}">${g[1]}</b>${P.vals[i]}`
   }
+}
+
+const CUT = {
+  5: ['big', 'これは…来るかも！'],
+  6: ['surprise', 'え、うそ……！？'],
+  rush: ['big', '成長期に入った！'],
+}
+async function cutIn(k) {
+  const [face, line] = CUT[k],
+    el = $('cut')
+  el.className = 'cut c' + k
+  el.innerHTML = `<img src="a/m_${face}.webp" alt=""><b>${line}</b>`
+  el.hidden = false
+  SKIP = false
+  await nap(1100)
+  el.hidden = true
 }
 
 // ================= 分かれ道 =================
@@ -718,9 +736,11 @@ async function senshuken() {
           `vs ${gx(`SL.name('${opp}')`)}（${gx(`SL.pref('${opp}')`)}・強さ ${gx(`SL.str('${opp}')`)}）`
         li.scrollIntoView({ block: 'center' })
         await nap(160)
-        const res = gx(`SL.ko('${P.hs}', '${opp}')`)
-        res.me = myGoals(res.sc[0])
-        mine.push({ li, opp, ttl: rows[row - 1].join(' ') })
+        li.children[1].textContent = '試合中…'
+        await wait(30)
+        const seed = (R() * 4294967296) >>> 0,
+          res = await engineMatch(opp, seed)
+        mine.push({ li, opp, ttl: rows[row - 1].join(' '), seed })
         P.goals += res.me.g
         li.className = res.win === 0 ? 'w' : 'l'
         li.children[1].textContent = `${res.sc[0]}-${res.sc[1]}${res.pk ? ' PK' : ''}${res.me.g ? `　${res.me.g}G` : ''}`
@@ -746,7 +766,7 @@ async function senshuken() {
   // 試合ごとに「見る」（試合のエンジンで、その組み合わせの試合を見る）
   for (const m of mine) {
     m.li.children[2].innerHTML = '<button>見る</button>'
-    m.li.children[2].firstChild.onclick = () => watchMatch(m.opp, m.ttl)
+    m.li.children[2].firstChild.onclick = () => watchMatch(m.opp, m.ttl, m.seed)
   }
   await waitBtn($('btnCup'))
 }
@@ -776,6 +796,40 @@ const shuffle = a => {
   }
   return a
 }
+// 大学4年の大会（全日本大学選手権）：大学の段と、その子の総合から
+async function univCup(C, ovr) {
+  const u = RULES.univ.find(x => x[0] === C.team) || RULES.univ[RULES.univ.length - 1],
+    ui = RULES.univ.indexOf(u),
+    role = ovr >= u[1] + 4 ? 'reg' : ovr >= u[1] ? 'bench' : 'out',
+    rows = [...Array(5).keys()].map(i => ['全日本大学選手権', roundNm(i, 5)])
+  show('vCup')
+  $('cWhen').textContent = `${C.team} 4年`
+  $('cTitle').textContent = '全日本大学選手権'
+  $('cSub').textContent = `${u[2]}・${ROLE[role]}`
+  $('cRes').innerHTML = ''
+  $('ladder').innerHTML = rows
+    .map(r => `<li><span>${r[0]} ${r[1]}</span><span class="sc"></span><span></span></li>`)
+    .join('')
+  const lis = $('ladder').children,
+    tr = 0.78 - ui * 0.012 + (role === 'reg' ? 0.03 : 0)
+  SKIP = false
+  let i = 0
+  for (; i < rows.length; i++) {
+    lis[i].className = 'now'
+    await nap(220)
+    const win = R() < clamp(tr - i * 0.06, 0.08, 0.92),
+      a = rnd(1, 4),
+      b = rnd(0, a - 1)
+    lis[i].className = win ? 'w' : 'l'
+    lis[i].children[1].textContent = win ? `${a}-${b}` : `${b}-${a}`
+    if (!win) break
+  }
+  const r = rows[Math.min(i, rows.length - 1)],
+    res = i >= rows.length ? '優勝' : r[1] === '決勝' ? '準優勝' : `${r[1]}敗退`
+  $('cRes').innerHTML = `<b>${res === '優勝' ? '大学日本一！' : res}</b><small>${ROLE[role]}</small>`
+  P.hist.push(['大4', `大学選手権 ${res}`, ROLE[role]])
+  await waitBtn($('btnCup'))
+}
 // 最後の冬：背番号
 async function lastWinter() {
   joinHs()
@@ -791,14 +845,41 @@ async function lastWinter() {
 }
 
 // ================= 試合を見る（ゲームの試合のエンジン・自分に▼） =================
-function watchMatch(opp, ttl) {
+// 自分の試合の結果：試合のエンジンで最後まで計算する（見えないところで）。同じ種で「見る」と、まったく同じ試合になる（オーナー：見た試合と結果を合わせる）
+// 試合のエンジンは前の試合のことを少し覚えているので、1試合ごとに新しく開く（見るときと同じ、まっさらな状態から）
+function freshEngine() {
+  return new Promise(r => {
+    const fr = document.createElement('iframe')
+    fr.className = 'simEng'
+    fr.src = 'match.html'
+    fr.onload = () => r(fr)
+    document.body.appendChild(fr)
+  })
+}
+async function engineMatch(opp, seed) {
+  const setup = gx(`SL.watch('${P.hs}', '${opp}', '${P.mid}', '')`)
+  setup.seed = seed
+  const fr = await freshEngine(),
+    d = fr.contentWindow.slotSim(setup)
+  fr.remove()
+  const me = d.players.find(p => p.id === P.mid) || {},
+    win2 = d.score[0] !== d.score[1] ? (d.score[0] > d.score[1] ? 0 : 1) : d.pk ? (d.pk[0] > d.pk[1] ? 0 : 1) : 0
+  return { sc: d.score, pk: !!d.pk, win: win2, me: { g: me.g || 0, rt: me.rating || 0 } }
+}
+function watchMatch(opp, ttl, seed) {
   return new Promise(res => {
     const setup = gx(`SL.watch('${P.hs}', '${opp}', '${P.mid}', ${js(ttl)})`),
       box = $('watch'),
       fr = document.createElement('iframe')
+    if (seed != null) setup.seed = seed
     fr.src = 'match.html'
     fr.title = '試合'
-    $('watchTtl').textContent = ttl
+    const start = setup.homeXI.some(q => q.id === P.mid)
+      ? 'スタメン'
+      : setup.homeBench.some(q => q.id === P.mid)
+        ? 'ベンチスタート'
+        : 'ベンチ外'
+    $('watchTtl').textContent = `${ttl}　あなた：${start}`
     box.appendChild(fr)
     box.hidden = false
     const on = e => {
@@ -818,7 +899,8 @@ function watchMatch(opp, ttl) {
     addEventListener('message', on)
     $('btnSkip').onclick = () => {
       try {
-        fr.contentWindow.watchSkip()
+        if (setup.seed != null) fr.contentWindow.slotSkip()
+        else fr.contentWindow.watchSkip()
       } catch (e) {}
     }
   })
@@ -915,6 +997,8 @@ async function career() {
         else if (R() < 0.5) toWork()
         else {
           C.end = true
+          C.endAge = C.age
+          C.univEnd = true
           add('大学を卒業。サッカーは大学まで', ovr)
           return
         }
@@ -950,9 +1034,18 @@ async function career() {
     const yk = C.k === 'pro' ? C.lg : C.k
     if (yk) C.years[yk] = (C.years[yk] || 0) + 1
     natCheck()
-    if ((C.age >= 35 && C.k !== 'abroad') || C.age >= 37 || (C.k === 'work' && C.age >= 30)) {
+    // 引退：人それぞれ（プロは総合が高いほど長く、社会人はレベルが高いほど長い・30歳で一斉に辞めない）
+    if (C.retire == null) C.retire = rnd(0, 4)
+    const lastAge =
+      C.k === 'pro' || C.k === 'abroad'
+        ? clamp(31 + Math.floor((ovr - 82) / 3), 31, 38) + C.retire
+        : C.k === 'work'
+          ? [33, 31, 29, 27, 26, 25][C.wl ?? 5] + C.retire
+          : 99
+    if (C.age >= lastAge || C.age >= 40) {
       C.end = true
-      add('現役を引退', ovr)
+      C.endAge = C.age
+      add(`${C.k === 'work' ? C.team + 'で' : ''}現役を引退`, ovr)
     }
   }
   // 1年ずつ自動で流れる（押すと最後まで）。終わったらそのまま結果へ
@@ -962,6 +1055,11 @@ async function career() {
   while (!C.end) {
     await nap(300)
     step()
+    if (C.k === 'univ' && C.uy === 4 && !C.cup) {
+      C.cup = true
+      await univCup(C, ovr)
+      show('vCareer')
+    }
     if ($('kLog').lastElementChild) $('kLog').lastElementChild.scrollIntoView({ block: 'end' })
   }
   P.final = ovr
@@ -1015,7 +1113,7 @@ function endCard() {
     .map(([k, v]) => `${k}${v}回`)
     .join('・')
   $('after').textContent =
-    `その後　${c.pro ? yrs.join('・') || 'プロ' : (c.years || {}).univ ? '大学でプレー' : '社会人でプレー'}${nat ? `　${nat}` : ''}　最高総合 ${P.best}`
+    `その後　${c.pro ? yrs.join('・') || 'プロ' : c.univEnd ? '大学まで' : `${(c.years || {}).univ ? '大学のあと' : ''}社会人`}でプレーし、${c.endAge}歳で引退${nat ? `　${nat}` : ''}　最高総合 ${P.best}`
   const txt = `【サッカー人生スロット】${P.name}（${P.pos}）は「${ttl}」。高3で同学年${fmt(COHORT.length)}人中${fmt(rk)}位、最高総合${P.best}。#青春イレブン`
   $('btnShare').href =
     `https://x.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(location.origin + location.pathname)}`
@@ -1079,8 +1177,11 @@ async function play() {
     await yearSpin()
     if (P.y === 6 || P.y === 9) await kidCup()
     if (P.y >= 10) {
-      if (P.youth) await youthYear()
-      else await senshuken()
+      if (P.y === 12) {
+        // 大会は最終学年だけ（オーナー）
+        if (P.youth) await youthYear()
+        else await senshuken()
+      } else joinHs()
       gx(`SL.leave('${P.hs}')`)
       gx('SL.nextYear()')
     }

@@ -164,12 +164,6 @@ body.rot #skip {
 #side .se.lo i {
   background: #ff5a4f;
 }
-
-/* 縦で映す（Webのスロット）：速さのボタンはスコアの板の下 */
-body.tall #spd {
-  top: 64px;
-  right: max(8px, env(safe-area-inset-right));
-}
 </style>
 <canvas id="cv"></canvas>
 <button id="menu" aria-label="メニュー"></button>
@@ -6849,9 +6843,8 @@ function timeScale() {
 }
 // ================= カメラ（横・斜め上から） =================
 // ピッチの縦（y：0〜105）を画面の左右に、横（x：0〜68）を奥行きにとる。少し回して、上から斜めに見下ろす
-const ROT0 = 0.3
-let ROT = ROT0
-const TILT = 0.6,
+const ROT = 0.3,
+  TILT = 0.6,
   HZ = 0.9 // 回転・見下ろしのつぶれ・高さの見え方
 const ZOOMS = [30, 42, 58, 0]
 let zi = 1,
@@ -6902,7 +6895,6 @@ function camStep(dt) {
     }
     if (G.bs === 'fly' && G.fly.kind === 'shot') w *= 0.9
   }
-  if (TALL && zi !== 3) w *= 0.55 // 縦で映すとき（Webのスロット）：画面の幅が狭いので寄る（選手の大きさを横と同じくらいに）
   const k = Math.min(1, dt * 2.2)
   c.x += (fx - c.x) * k
   c.y += (fy - c.y) * k
@@ -7815,18 +7807,14 @@ let VW = 640,
   VH = 360,
   PW = 0,
   PH = 0,
-  ROTATED = false,
-  TALL = false
+  ROTATED = false
 // 画面の大きさ。開いた直前は0のことがあるので、毎コマ確かめ直す。縦持ちなら90度回して横長に描く（スマホを横に倒して見る）
 function fit() {
   const dpr = window.devicePixelRatio || 1,
     de = document.documentElement
   PW = innerWidth || de.clientWidth || 640
   PH = innerHeight || de.clientHeight || 360
-  // Webのスロット（setup.tall）：縦持ちのまま、ピッチを縦にして映す（回さない）
-  TALL = PH > PW && !!(typeof SETUP !== 'undefined' && SETUP && SETUP.tall)
-  ROTATED = PH > PW && !TALL
-  ROT = TALL ? ROT0 + Math.PI / 2 : ROT0
+  ROTATED = PH > PW
   VW = ROTATED ? PH : PW
   VH = ROTATED ? PW : PH
   cv.style.width = PW + 'px'
@@ -7836,7 +7824,6 @@ function fit() {
   if (ROTATED) cx.setTransform(0, dpr, -dpr, 0, PW * dpr, 0)
   else cx.setTransform(dpr, 0, 0, dpr, 0, 0)
   document.body.classList.toggle('rot', ROTATED)
-  document.body.classList.toggle('tall', TALL)
 }
 function fitCheck() {
   const de = document.documentElement,
@@ -8020,6 +8007,19 @@ function draw0() {
     cx.strokeRect(q.X - w / 2, y, w, h)
   }
   if (G.subShow && performance.now() - G.subShow.at < SUB_SHOW * 1000) drawSubShow(G.subShow)
+  if (G.markIn && performance.now() - G.markIn.at < 3500) {
+    // 見ている人の選手が交代で入った（Webのスロット）
+    const s = `${G.markIn.nm}　交代で出場！`
+    cx.font = `900 ${Math.round(clamp(VW * 0.04, 18, 30))}px DotGothic16, system-ui`
+    cx.textAlign = 'center'
+    cx.textBaseline = 'middle'
+    const w = cx.measureText(s).width + 40,
+      y = VH * 0.32
+    cx.fillStyle = '#ffd84a'
+    cx.fillRect(VW / 2 - w / 2, y - 24, w, 48)
+    cx.fillStyle = '#3a2400'
+    cx.fillText(s, VW / 2, y + 1)
+  }
   if (G.leave && G.leave.length) drawSubBoard(G.leave[0])
   // 吹き出し（プレーの名前）
   G.pops = G.pops.filter(o => G.time - o.t < 1.1)
@@ -8901,10 +8901,16 @@ function loop(now) {
     requestAnimationFrame(loop)
     return
   } // ゲームの画面（スタメン・作戦）を開いている間・暗転の途中は止める
-  stepAcc += (G.ftSlow ? 1 : speed) * PLAY_SPEED // 「×1」でも PLAY_SPEED 倍で進める（端数は次のコマへ持ち越す）。試合終了の笛は×1で見せる
+  const fixed = !!SEED_ST // 種つきの試合（Webのスロット）
+  stepAcc += (G.ftSlow ? 1 : speed) * PLAY_SPEED * (fixed ? dt / SLOT_F : 1) // 「×1」でも PLAY_SPEED 倍で進める（端数は次のコマへ持ち越す）。試合終了の笛は×1で見せる
   const nStep = Math.floor(stepAcc)
   stepAcc -= nStep
   for (let i = 0; i < nStep; i++) {
+    if (fixed) {
+      slotTick()
+      recFrame()
+      continue
+    }
     const ts = timeScale()
     // 早送りは1コマを大きくせず、同じ大きさのコマを何回も進める（動きが飛ばないように）
     if (ts > 1) for (let k = 0; k < ts && timeScale() > 1; k++) step(dt)
@@ -8918,7 +8924,7 @@ function loop(now) {
   } // セレブレーションのあとでリプレイ
   if (replayAt && now > replayAt) {
     replayAt = 0
-    if (G.banner) blackout(() => G.banner && startReplay()) // 暗転してからリプレイ
+    if (G.banner && !SEED_ST) blackout(() => G.banner && startReplay()) // 暗転してからリプレイ（種つきの試合は挟まない）
   }
   camStep(dt)
   draw()
@@ -9288,6 +9294,9 @@ function flushSubs(walk) {
       shown.push({ t, out, inn })
     }
   if (shown.length && !BG_SIM) G.subShow = { list: shown, at: performance.now() } // 中継のように画面に出す（誰が出て誰が入ったか）
+  // Webのスロット：見ている人の選手が入ったら、大きく知らせる
+  const me = SETUP && SETUP.mark != null && shown.find(x => x.inn.pid === SETUP.mark)
+  if (me && !BG_SIM) G.markIn = { nm: name(me.inn), at: performance.now() }
 }
 // 下がる選手：タッチラインまで小走りで出る。出きったら、待っていた選手が入る
 const SUB_GATE_X = -1, // 入る選手が待つ場所（タッチラインの外）
@@ -9501,7 +9510,6 @@ if (window.parent !== window) {
     const m = e.data
     if (!m || m.type !== 'setup') return
     SETUP = m
-    if (m.tall) fit() // 縦で映す（Webのスロット）
     CROWD_K = m.crowd ?? 1
     if (crowdG) crowdG.gain.value = SOUND ? CROWD_K : 0
     KNOCKOUT = !!m.ko
@@ -9510,8 +9518,7 @@ if (window.parent !== window) {
     if (m.kits) applyKits(m.kits) // ゲームで決めたユニフォーム
     ovr = [m.ovr[0], m.ovr[1]]
     FORM = [m.form, m.awayForm || '4-4-2']
-    newGame()
-    startIntro()
+    slotStart(m)
   })
   addEventListener('message', e => {
     const m = e.data
@@ -9534,6 +9541,76 @@ if (window.parent !== window) {
 }
 // 長押しでメニューや文字の選択を出さない
 for (const ev of ['contextmenu', 'selectstart']) document.addEventListener(ev, e => e.preventDefault())
+
+// ── Webのスロット（setup.seed）：種つきの試合 ──
+// 試合を動かす計算（step）の間だけ種から作る乱数を使い、1コマの大きさも決まった値（BG_F）にする。
+// 裏で結果だけ計算したとき（slotSim）と、あとから「見る」で流したときが、同じ種ならまったく同じ試合になる（オーナー：見た試合と結果を合わせる）
+let SEED_ST = null
+const seeded = fn =>
+  function (...a) {
+    if (!SEED_ST) return fn.apply(this, a)
+    const keep = Math.random
+    Math.random = bgRand(SEED_ST)
+    try {
+      return fn.apply(this, a)
+    } finally {
+      Math.random = keep
+    }
+  }
+step = seeded(step)
+// 1コマ（画面のときも、裏で計算するときも同じ進め方）
+const SLOT_F = 1 / 30 // 種つきの試合の1コマ（裏の計算を速くするため、画面のときもこの大きさで進める）
+function slotTick() {
+  const ts = timeScale()
+  if (ts > 1) for (let k = 0; k < ts && timeScale() > 1; k++) step(SLOT_F)
+  else step(SLOT_F * ts)
+}
+function slotStart(m) {
+  SEED_ST = m.seed != null ? { a: m.seed >>> 0 } : null
+  seeded(() => {
+    newGame()
+    startIntro()
+    if (m.seed != null) endIntro() // 種つきの試合は入場を飛ばす（裏の計算と同じところから始める）
+  })()
+}
+// 裏で1試合を最後まで計算して、結果だけ返す（画面は使わない）
+window.slotSim = m => {
+  SETUP = m
+  KNOCKOUT = !!m.ko
+  AUTO_SUB0 = !!m.autoSub
+  if (m.names) setKits(m.names)
+  ovr = [m.ovr[0], m.ovr[1]]
+  FORM = [m.form, m.awayForm || '4-4-2']
+  slotStart(m)
+  BG_SIM = true
+  let n = 0
+  while (!G.over && n++ < 600000) slotTick()
+  BG_SIM = false
+  BG_OUT = []
+  G.endShow = 0 // 終わったあとのハイライトと結果の知らせは出さない
+  const all = [0, 1].flatMap(t => [...team(t), ...((G.offs && G.offs[t]) || []), ...G.bench[t]])
+  return {
+    score: G.score.slice(),
+    pk: G.so ? G.so.sc.slice() : null,
+    players: all
+      .filter(p => p.pid != null)
+      .map(p => ({ id: p.pid, t: p.t, g: p.rs.g, a: p.rs.a, rating: rating(p), on: p.on, off: p.off })),
+  }
+}
+// 種つきの試合のスキップ：画面と同じ進め方で最後まで（結果は裏で計算したものと同じ）。そのあとはふつうのスキップと同じ
+window.slotSkip = () => {
+  if (G.intro) endIntro()
+  if (RP) endReplay(true)
+  FADE = null
+  BG_SIM = true
+  let n = 0
+  while (!G.over && n++ < 600000) slotTick()
+  BG_SIM = false
+  BG_OUT = []
+  G.endShow = 0
+  G.banner = null
+  openHT('ft')
+}
 // ================= 試合中の横の一覧：自分の選手の背番号・名前・評価・体力。タップでその選手をカメラが追う =================
 // ふだんは隠しておき、上のスコアの板をタップしたときだけ出す（もう一度で隠す）。ダブルタップで、全員の名前を出す／消す
 let SIDE_OPEN = false,
