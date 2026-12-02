@@ -980,7 +980,7 @@ async function gradFork(C, when, { univ = false, stay = null } = {}) {
       k: 'work',
       wl,
       name: wl === 0 ? `JFL ${gx(`SL.club('JFL')`)}` : w[0],
-      img: 'field',
+      img: 'campfield',
       kv: [
         ['リーグ', w[0]],
         ['', '働きながら続ける'],
