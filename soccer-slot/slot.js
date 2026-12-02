@@ -86,9 +86,10 @@ SL.leave = k => {
   const s = school(SL.T[k])
   s.ros = s.ros.filter(q => q.i !== 900)
 }
+// 世界の高校は進めない（強さは最初の数値のまま）。自分の入る高校の並びだけ作り直す
 SL.nextYear = () => {
   G.year++
-  ageSchools()
+  XI_MEMO = {}
 }
 SL.prefDraw = pref => {
   const pool = SL.teams(pref).filter(x => x.hs).map(x => ({ k: x.k, a: SL.str(x.k) })).sort((a, b) => b.a - a.a)
