@@ -1321,6 +1321,7 @@ async function phaseYear(C) {
   C.age++
   await yearSpin()
   P.best = Math.max(P.best, ovrOf(P.vals))
+  ;(C.past = C.past || []).push([C.age, P.team, ovrOf(P.vals)]) // 回した年も、あとの1年ずつの画面に並べる
   const n = natPick(C.age, C)
   if (n) await toast(`${n}に選ばれた！`)
 }
@@ -1378,9 +1379,11 @@ async function workPhase(C, wl, name) {
   return { k: 'workEnd', wl, name }
 }
 // 1年ずつ自動で流れる画面（プロ・社会人のその後）
-function logInit(when, ttl) {
+function logInit(when, ttl, C) {
   show('vCareer')
-  $('kLog').innerHTML = ''
+  $('kLog').innerHTML = (C && C.past ? C.past : [])
+    .map(([a, t, v]) => `<li><span>${a}歳　${t}</span><b>${v}</b></li>`)
+    .join('')
   $('kWhen').textContent = when
   $('kTitle').textContent = ttl
   $('kSub').textContent = ''
@@ -1405,7 +1408,7 @@ function obGrowP(C, k, wl) {
   P.best = Math.max(P.best, ovrOf(P.vals))
 }
 async function proPhase(C, r) {
-  logInit('プロの世界', `${r.lg} ${r.team}`)
+  logInit('プロの世界', `${r.lg} ${r.team}`, C)
   Object.assign(C, { k: 'pro', lg: r.lg, team: r.team, pro: true })
   if (r.lg === 'J1') C.j1 = true
   SND.play('call', { v: 0.8 })
@@ -1459,7 +1462,7 @@ async function proPhase(C, r) {
 }
 // 社会人のその後：遊びで続けて、人それぞれの年で引退（自動）
 async function workAfter(C, wl, name) {
-  logInit('社会人', name)
+  logInit('社会人', name, C)
   const last = [33, 31, 29, 27, 26, 25][wl] + rnd(0, 4)
   SKIP = false
   while (C.age < last) {
@@ -1490,7 +1493,7 @@ async function career() {
     // やめる
     C.endAge = C.age
     C.quit = true
-    logInit(C.age === 18 ? '高校卒業' : C.univ ? '大学卒業' : '社会人', 'ここでサッカーを終えた')
+    logInit(C.age === 18 ? '高校卒業' : C.univ ? '大学卒業' : '社会人', 'ここでサッカーを終えた', C)
     logAdd(C, '就職してサッカーをやめた', ovrOf(P.vals))
   }
   P.final = ovrOf(P.vals)
