@@ -19,6 +19,16 @@ const nap = ms =>
       tick = () => (SKIP || performance.now() - t0 >= ms ? r() : requestAnimationFrame(tick))
     requestAnimationFrame(tick)
   })
+// 結果はタップで進む（オーナー：連打していても結果を楽しめるように）。出てすぐの連打では押せない
+async function waitBtn(btn, label = '次へ') {
+  btn.textContent = label
+  btn.hidden = false
+  btn.disabled = true
+  await wait(800)
+  btn.disabled = false
+  await new Promise(r => (btn.onclick = r))
+  btn.hidden = true
+}
 function show(id) {
   for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== id
   scrollTo(0, 0)
@@ -662,8 +672,7 @@ async function kidCup() {
     res = i >= rows.length ? '全国優勝' : r[1] === '決勝' ? `${r[0]} 準優勝` : `${r[0]} ${r[1]}敗退`
   $('cRes').innerHTML = `<b>${res}</b><small>${ROLE[P.role]}</small>`
   P.hist.push([P.y === 6 ? '小6' : '中3', res, ROLE[P.role]])
-  SKIP = false
-  await nap(1300)
+  await waitBtn($('btnCup'))
 }
 // 高校の選手権：ゲームの世界の組み合わせ（県予選 → 全国の47代表）。うちの試合は「見る」も選べる（基本は見ない・オーナー）
 async function senshuken() {
@@ -739,10 +748,7 @@ async function senshuken() {
     m.li.children[2].innerHTML = '<button>見る</button>'
     m.li.children[2].firstChild.onclick = () => watchMatch(m.opp, m.ttl)
   }
-  $('btnCup').textContent = '次へ'
-  $('btnCup').hidden = false
-  await new Promise(r => ($('btnCup').onclick = r))
-  $('btnCup').hidden = true
+  await waitBtn($('btnCup'))
 }
 async function youthYear() {
   joinHs()
@@ -754,8 +760,7 @@ async function youthYear() {
   $('ladder').innerHTML = ''
   $('cRes').innerHTML = `<b>${L.rank}位</b><small>${L.n}チーム中</small>`
   P.hist.push([`高${P.y - 9}`, `${L.name} ${L.rank}位`, ROLE[P.role]])
-  SKIP = false
-  await nap(1300)
+  await waitBtn($('btnCup'))
 }
 function myGoals(teamGoals) {
   if (P.role !== 'xi') return { g: 0 }
@@ -781,8 +786,8 @@ async function lastWinter() {
   $('nNum').textContent = P.num || '—'
   $('nRole').textContent = ROLE[P.role]
   document.querySelector('.num').className = 'num' + (P.num && P.num <= 11 ? ' big' : '')
-  SKIP = false
-  await nap(1400)
+  await waitBtn($('btnNum'))
+  $('btnNum').hidden = false
 }
 
 // ================= 試合を見る（ゲームの試合のエンジン・自分に▼） =================
@@ -961,8 +966,7 @@ async function career() {
   }
   P.final = ovr
   $('kTitle').textContent = 'ここでサッカーを終えた'
-  SKIP = false
-  await nap(1200)
+  await waitBtn($('btnCareer'), '結果を見る')
 }
 
 // ================= 結果のカード =================
