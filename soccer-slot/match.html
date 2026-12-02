@@ -8870,6 +8870,7 @@ let lastBanner = null,
   replayAt = 0
 function loop(now) {
   if (BG) return requestAnimationFrame(loop) // 裏に回っている間（21_background）は進めない。戻ったら、そこで追いつく
+  if (window.SLOT_BUSY) return requestAnimationFrame(loop) // 種つきの試合を裏で少しずつ計算している間（Webのスロット）
   fitCheck()
   topButtons()
   sideStep(now)
@@ -9611,6 +9612,43 @@ window.slotSkip = () => {
   G.banner = null
   openHT('ft')
 }
+// 少しずつ計算する版（親の画面を止めない）。計算の間は、この画面の進め方（loop）は止めておく
+window.slotSimAsync = async m => {
+  SETUP = m
+  KNOCKOUT = !!m.ko
+  AUTO_SUB0 = !!m.autoSub
+  if (m.names) setKits(m.names)
+  ovr = [m.ovr[0], m.ovr[1]]
+  FORM = [m.form, m.awayForm || '4-4-2']
+  slotStart(m)
+  SLOT_BUSY = true
+  BG_SIM = true
+  let n = 0
+  while (!G.over && n < 600000) {
+    const t0 = performance.now()
+    while (!G.over && n < 600000 && performance.now() - t0 < 12) {
+      slotTick()
+      n++
+    }
+    if (!G.over) {
+      BG_SIM = false
+      await new Promise(r => setTimeout(r, 0))
+      BG_SIM = true
+    }
+  }
+  BG_SIM = false
+  BG_OUT = []
+  G.endShow = 0
+  const all = [0, 1].flatMap(t => [...team(t), ...((G.offs && G.offs[t]) || []), ...G.bench[t]])
+  return {
+    score: G.score.slice(),
+    pk: G.so ? G.so.sc.slice() : null,
+    players: all
+      .filter(p => p.pid != null)
+      .map(p => ({ id: p.pid, t: p.t, g: p.rs.g, a: p.rs.a, rating: rating(p), on: p.on, off: p.off })),
+  }
+}
+var SLOT_BUSY = false
 // ================= 試合中の横の一覧：自分の選手の背番号・名前・評価・体力。タップでその選手をカメラが追う =================
 // ふだんは隠しておき、上のスコアの板をタップしたときだけ出す（もう一度で隠す）。ダブルタップで、全員の名前を出す／消す
 let SIDE_OPEN = false,

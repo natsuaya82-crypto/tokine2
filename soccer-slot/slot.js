@@ -515,9 +515,9 @@ async function cutIn(k) {
   el.className = 'cut c' + k
   el.innerHTML = `<img src="a/m_${face}.webp" alt=""><b>${line}</b>`
   el.hidden = false
-  SKIP = false
-  await nap(1100)
+  await wait(1100)
   el.hidden = true
+  SKIP = false
 }
 
 // ================= 分かれ道 =================
@@ -710,27 +710,17 @@ async function kidCup() {
   await waitBtn($('btnCup'))
 }
 // 高校の選手権：ゲームの世界の組み合わせ（県予選 → 全国の47代表）。うちの試合は「見る」も選べる（基本は見ない・オーナー）
-async function senshuken() {
-  joinHs()
-  const gy = P.y - 9
-  show('vCup')
-  $('cWhen').textContent = `${YEARS[P.y - 1]}・冬`
-  $('cTitle').textContent = '全国高校サッカー大会'
-  $('cSub').textContent = `${P.team}・${ROLE[P.role]}${P.num ? `・背番号${P.num}` : ''}`
-  $('cRes').innerHTML = ''
+// 選手権の組み合わせと結果を、裏で先に計算しておく（高3を回したあとすぐ始める。背番号を見ている間にも進む）
+// うちの試合は試合のエンジンで計算する（1試合数秒）。画面は止めずに、出た順に表へ出す
+function prepSenshuken() {
   const draw = gx(`SL.prefDraw('${P.pref}')`),
     pr = Math.log2(draw.length),
     nr = 6,
     rows = [...Array(pr).keys()]
       .map(i => [`${prefShort(P.pref)}予選`, gx(`SL.roundName(${i}, ${pr})`)])
-      .concat([...Array(nr).keys()].map(i => ['全国', gx(`SL.roundName(${i}, ${nr})`)]))
-  $('ladder').innerHTML = rows
-    .map(r => `<li><span>${r[0]} ${r[1]}<small class="op"></small></span><span class="sc"></span><span></span></li>`)
-    .join('')
-  const lis = $('ladder').children,
-    mine = [] // うちの試合（あとから「見る」）
+      .concat([...Array(nr).keys()].map(i => ['全国', gx(`SL.roundName(${i}, ${nr})`)])),
+    T = { rows, games: [], done: false, res: null, wake: () => {} }
   let row = 0
-  SKIP = false
   const run = async keys => {
     let g = keys
     while (g.length > 1) {
@@ -747,48 +737,84 @@ async function senshuken() {
           continue
         }
         const opp = a === P.hs ? b : a,
-          li = lis[row++]
-        li.className = 'now'
-        li.querySelector('.op').textContent =
-          `vs ${gx(`SL.name('${opp}')`)}（${gx(`SL.pref('${opp}')`)}・強さ ${gx(`SL.str('${opp}')`)}）`
-        li.scrollIntoView({ block: 'center' })
-        await nap(160)
-        li.children[1].textContent = '試合中…'
-        await wait(30)
+          r = row++
+        T.cur = { row: r, opp }
+        T.wake()
         const seed = (R() * 4294967296) >>> 0,
           res = await engineMatch(opp, seed)
-        mine.push({ li, opp, ttl: rows[row - 1].join(' '), seed })
-        P.goals += res.me.g
-        li.className = res.win === 0 ? 'w' : 'l'
-        li.children[1].textContent = `${res.sc[0]}-${res.sc[1]}${res.pk ? ' PK' : ''}${res.me.g ? `　${res.me.g}G` : ''}`
-        if (res.win !== 0) return rows[row - 1]
+        T.games.push({ row: r, opp, seed, res, ttl: rows[r].join(' ') })
+        T.wake()
+        if (res.win !== 0) return rows[r]
         nx.push(P.hs)
       }
       g = nx
     }
     return null
   }
-  let res
-  const out = await run(draw)
-  if (out) res = out[1] === '決勝' ? `${out[0]} 準優勝` : `${out[0]} ${out[1]}敗退`
-  else {
-    const nat = shuffle([P.hs, ...gx(`SL.natReps('${P.pref}')`)])
-    while (nat.length < 64) nat.push(null)
-    const out2 = await run(shuffle(nat))
-    res = out2 ? (out2[1] === '決勝' ? '全国 準優勝' : `全国 ${out2[1]}敗退`) : '全国優勝'
+  ;(async () => {
+    const out = await run(draw)
+    if (out) T.res = out[1] === '決勝' ? `${out[0]} 準優勝` : `${out[0]} ${out[1]}敗退`
+    else {
+      const nat = shuffle([P.hs, ...gx(`SL.natReps('${P.pref}')`)])
+      while (nat.length < 64) nat.push(null)
+      const out2 = await run(shuffle(nat))
+      T.res = out2 ? (out2[1] === '決勝' ? '全国 準優勝' : `全国 ${out2[1]}敗退`) : '全国優勝'
+    }
+    T.done = true
+    T.wake()
+  })()
+  return T
+}
+async function senshuken(T) {
+  const gy = P.y - 9
+  show('vCup')
+  $('cWhen').textContent = `${YEARS[P.y - 1]}・冬`
+  $('cTitle').textContent = '全国高校サッカー大会'
+  $('cSub').textContent = `${P.team}・${ROLE[P.role]}${P.num ? `・背番号${P.num}` : ''}`
+  $('cRes').innerHTML = ''
+  $('ladder').innerHTML = T.rows
+    .map(r => `<li><span>${r[0]} ${r[1]}<small class="op"></small></span><span class="sc"></span><span></span></li>`)
+    .join('')
+  const lis = $('ladder').children,
+    vs = opp => `vs ${gx(`SL.name('${opp}')`)}（${gx(`SL.pref('${opp}')`)}・強さ ${gx(`SL.str('${opp}')`)}）`
+  SKIP = false
+  let shown = 0
+  while (true) {
+    while (shown < T.games.length) {
+      const m = T.games[shown++],
+        li = lis[m.row]
+      li.className = 'now'
+      li.querySelector('.op').textContent = vs(m.opp)
+      li.scrollIntoView({ block: 'center' })
+      await nap(260)
+      P.goals += m.res.me.g
+      li.className = m.res.win === 0 ? 'w' : 'l'
+      li.children[1].textContent = `${m.res.sc[0]}-${m.res.sc[1]}${m.res.pk ? ' PK' : ''}${m.res.me.g ? `　${m.res.me.g}G` : ''}`
+      m.li = li
+    }
+    if (T.done) break
+    // まだ計算中の試合
+    if (T.cur && T.cur.row >= shown) {
+      const li = lis[T.cur.row]
+      li.className = 'now'
+      li.querySelector('.op').textContent = vs(T.cur.opp)
+      li.children[1].textContent = '試合中…'
+      li.scrollIntoView({ block: 'center' })
+    }
+    await new Promise(r => (T.wake = r))
   }
+  const res = T.res
   $('cRes').innerHTML =
     `<b>${res === '全国優勝' ? '日本一！' : res}</b><small>${ROLE[P.role]}${P.num ? `・背番号${P.num}` : ''}</small>`
   P.hist.push([`高${gy}`, `選手権 ${res}`, ROLE[P.role]])
-  // 試合ごとに「見る」（試合のエンジンで、その組み合わせの試合を見る）
-  for (const m of mine) {
+  // 試合ごとに「見る」（裏で計算した試合と同じ試合が流れる）
+  for (const m of T.games) {
     m.li.children[2].innerHTML = '<button>見る</button>'
     m.li.children[2].firstChild.onclick = () => watchMatch(m.opp, m.ttl, m.seed)
   }
   await waitBtn($('btnCup'))
 }
 async function youthYear() {
-  joinHs()
   const L = gx(`SL.league('${P.hs}')`)
   show('vCup')
   $('cWhen').textContent = YEARS[P.y - 1]
@@ -849,7 +875,6 @@ async function univCup(C, ovr) {
 }
 // 最後の冬：背番号
 async function lastWinter() {
-  joinHs()
   show('vNum')
   $('nWhen').textContent = '高校3年・冬'
   $('nTitle').textContent = P.youth ? '最後のシーズン' : '最後の冬'
@@ -877,7 +902,7 @@ async function engineMatch(opp, seed) {
   const setup = gx(`SL.watch('${P.hs}', '${opp}', '${P.mid}', '')`)
   setup.seed = seed
   const fr = await freshEngine(),
-    d = fr.contentWindow.slotSim(setup)
+    d = await fr.contentWindow.slotSimAsync(setup)
   fr.remove()
   const me = d.players.find(p => p.id === P.mid) || {},
     win2 = d.score[0] !== d.score[1] ? (d.score[0] > d.score[1] ? 0 : 1) : d.pk ? (d.pk[0] > d.pk[1] ? 0 : 1) : 0
@@ -1175,9 +1200,9 @@ async function toast(line) {
   el.className = 'cut c5'
   el.innerHTML = `<img src="a/m_big.webp" alt=""><b>${line}</b>`
   el.hidden = false
-  SKIP = false
-  await nap(1200)
+  await wait(1200)
   el.hidden = true
+  SKIP = false
 }
 
 // ================= 結果のカード =================
@@ -1291,14 +1316,16 @@ async function play() {
       await forkHs()
       joinHs()
     }
-    if (P.y === 11) await lastWinter()
     await yearSpin()
     if (P.y === 6 || P.y === 9) await kidCup()
     if (P.y >= 10) {
       if (P.y === 12) {
-        // 大会は最終学年だけ（オーナー）
+        // 大会は最終学年だけ（オーナー）。部員に入るのはこの年の最後の1回だけ（背番号・スタメンが選手権と同じになるように）
+        joinHs()
+        const T = P.youth ? null : prepSenshuken()
+        await lastWinter()
         if (P.youth) await youthYear()
-        else await senshuken()
+        else await senshuken(T)
       } else joinHs()
       gx(`SL.leave('${P.hs}')`)
       gx('SL.nextYear()')
