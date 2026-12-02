@@ -27,12 +27,113 @@ async function waitBtn(btn, label = '次へ') {
   await wait(800)
   btn.disabled = false
   await new Promise(r => (btn.onclick = r))
+  SND.play('lever', { v: 0.6 })
   btn.hidden = true
 }
 function show(id) {
   for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== id
   scrollTo(0, 0)
 }
+
+// ================= 音 =================
+// 野球人生スロットの音に似せて作った音（tools/sound/slot.js で作って web/snd に書き出したもの）を鳴らすだけ
+const SND = (() => {
+  const NAMES = 'lever tick stop0 stop1 stop2 stop3 red gold rainbow reach rush cut start step lose drum call retire pick fork up down grade tap bgm_rush'.split(' ')
+  let ac = null,
+    out = null,
+    spin = null,
+    bgm = null,
+    muted = false
+  const buf = {}
+  try {
+    muted = localStorage.getItem('slotMute') === '1'
+  } catch (e) {}
+  function boot() {
+    if (ac) return
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return
+    ac = new AC()
+    out = ac.createGain()
+    out.gain.value = muted ? 0 : 0.8
+    out.connect(ac.destination)
+    for (const k of NAMES)
+      fetch(`snd/${k}.mp3`)
+        .then(r => r.arrayBuffer())
+        .then(b => ac.decodeAudioData(b))
+        .then(b => (buf[k] = b))
+        .catch(() => {})
+  }
+  // 最初に触ったときに音の装置を起こす（スマホは触るまで鳴らせない）
+  addEventListener(
+    'pointerdown',
+    () => {
+      boot()
+      if (ac && ac.state !== 'running') ac.resume().catch(() => {})
+    },
+    true,
+  )
+  document.addEventListener('visibilitychange', () => {
+    if (ac && document.hidden) ac.suspend().catch(() => {})
+  })
+  function play(k, { v = 1, rate = 1, t = 0 } = {}) {
+    if (!ac || !buf[k]) return
+    const s = ac.createBufferSource(),
+      g = ac.createGain()
+    s.buffer = buf[k]
+    s.playbackRate.value = rate
+    g.gain.value = v
+    s.connect(g)
+    g.connect(out)
+    s.start(ac.currentTime + t)
+    return s
+  }
+  return {
+    play,
+    get muted() {
+      return muted
+    },
+    toggle() {
+      muted = !muted
+      try {
+        localStorage.setItem('slotMute', muted ? '1' : '0')
+      } catch (e) {}
+      if (out) out.gain.setTargetAtTime(muted ? 0 : 0.8, ac.currentTime, 0.02)
+      return muted
+    },
+    spinStart(slow) {
+      this.spinStop()
+      spin = setInterval(() => play('tick', { v: 0.25, rate: 0.94 + R() * 0.14 }), slow ? 110 : 58)
+    },
+    spinStop() {
+      if (spin) clearInterval(spin), (spin = null)
+    },
+    // 止まる音：灰〜緑は止まる音、赤から上は当たりの音を重ねる
+    stop(tier, i = 0) {
+      if (tier <= 3) return play('stop' + tier, { v: [0.35, 0.45, 0.55, 0.65][tier], rate: 1 + i * 0.012 })
+      play('stop1', { v: 0.4 })
+      play(tier === 4 ? 'red' : tier === 5 ? 'gold' : 'rainbow', { v: tier === 4 ? 0.7 : 0.85 })
+    },
+    bgm(on) {
+      if (bgm) {
+        const b = bgm
+        bgm = null
+        b.g.gain.setTargetAtTime(0, ac.currentTime, 0.1)
+        setTimeout(() => b.s.stop(), 600)
+      }
+      if (!on || !ac || !buf.bgm_rush) return
+      const s = ac.createBufferSource(),
+        g = ac.createGain()
+      s.buffer = buf.bgm_rush
+      s.loop = true
+      g.gain.value = 0
+      g.gain.setTargetAtTime(0.35, ac.currentTime + 0.05, 0.3)
+      s.connect(g)
+      g.connect(out)
+      s.start()
+      bgm = { s, g }
+    },
+  }
+})()
 
 // ================= ゲームの世界 =================
 let W = null
@@ -560,6 +661,7 @@ $('btnStart').onclick = () => {
   try {
     localStorage.setItem('slotMe', JSON.stringify({ name: $('inName').value, pref, pos: posSel }))
   } catch (e) {}
+  SND.play('start', { v: 0.8 })
   P = newLife($('inName').value, pref, posSel)
   play()
 }
@@ -615,7 +717,9 @@ async function yearSpin() {
   btn.disabled = false
   await Promise.race([tap(btn), tap(panel)])
   SKIP = false
+  SND.play('lever', { v: 0.7 })
   const before = ovrOf(P.vals),
+    roleWas = P.role,
     o = rollYear(P)
   // 予告：大きい当たりの年は、パネルが光る（外れることもある）
   const yk =
@@ -630,19 +734,29 @@ async function yearSpin() {
           ? '成長期RUSH 終了'
           : `${yearLabel()}の成長`
   drawReels(true)
+  SND.spinStart()
   panel.className = 'panel' + (yk ? ' y' + yk : '')
+  if (o.rush === 'in') SND.play('rush', { v: 0.85 }), setTimeout(() => P.rush && SND.bgm(true), 2600)
+  else if (o.rush === 'keep') SND.play('up', { v: 0.7 }), SND.play('stop3', { v: 0.5 })
+  else if (o.rush === 'end') SND.bgm(false), SND.play('down', { v: 0.6 })
+  if (yk >= 4) SND.play('reach', { v: 0.5, rate: 0.8 + yk * 0.06 })
   // カットイン：大きい当たりの予告・成長期RUSH（野球人生スロットと同じく、割り込んでくる演出）
   if (yk >= 5 || o.rush === 'in') await cutIn(o.rush === 'in' ? 'rush' : yk)
   await nap(yk ? 500 : 300)
   // 小さい順に止める（大きい当たりは最後まで回る）
   const order = [0, 1, 2, 3, 4, 5].sort((a, b) => o.tiers[a] - o.tiers[b] || a - b)
-  for (const i of order) {
-    const w = $('w' + i)
+  for (const [n, i] of order.entries()) {
+    const w = $('w' + i),
+      g0 = gradeOf(P.vals[i])[1]
+    if (n === 5) SND.spinStop()
     w.className = `win t${o.tiers[i]} pop`
     w.innerHTML = `<span>+${o.gains[i]}</span>`
     P.vals[i] += o.gains[i]
+    SND.stop(o.tiers[i], n)
+    if (gradeOf(P.vals[i])[1] !== g0) SND.play('grade', { v: 0.5, rate: 1 + n * 0.05, t: 0.12 })
     await nap(o.tiers[i] >= 5 ? 450 : o.tiers[i] >= 4 ? 260 : 90)
   }
+  SND.spinStop()
   if (P.ph) {
     P.ph.lamps[P.ph.i] = o.best
     P.ph.i++
@@ -653,6 +767,9 @@ async function yearSpin() {
     if (P.stage !== 'hs') P.role = kidRole()
   }
   drawHead(-1)
+  const RR = { out: 0, bench: 1, reg: 2, xi: 2, star: 3 }
+  if (roleWas && P.role !== roleWas && RR[P.role] != null && RR[roleWas] != null && RR[P.role] !== RR[roleWas])
+    SND.play(RR[P.role] > RR[roleWas] ? 'up' : 'down', { v: 0.7 })
   const up = ovrOf(P.vals) - before
   $('fUp').textContent = up > 0 ? `+${up}` : ''
   for (let i = 0; i < 6; i++) {
@@ -672,6 +789,7 @@ async function cutIn(k) {
   el.className = 'cut c' + k
   el.innerHTML = `<img src="a/m_${face}.webp" alt=""><b>${line}</b>`
   el.hidden = false
+  if (k !== 'rush') SND.play('cut', { v: 0.8 })
   await wait(1100)
   el.hidden = true
   SKIP = false
@@ -690,10 +808,12 @@ function fork(when, title, say, opts, note = '') {
         `<button class="opt" data-i="${i}"><div class="im" style="background-image:url(a/${o.img}.webp)"></div><div class="bd">${o.tag ? `<span class="tg">${o.tag}</span>` : ''}<b>${o.name}</b><div class="kv">${(o.kv || []).map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div></div></button>`,
     )
     .join('')
+  SND.bgm(false)
+  SND.play('fork', { v: 0.7 })
   return new Promise(r => {
     $('fOpts').onclick = e => {
       const b = e.target.closest('[data-i]')
-      if (b) r(opts[+b.dataset.i])
+      if (b) SND.play('pick', { v: 0.8 }), r(opts[+b.dataset.i])
     }
   })
 }
@@ -851,6 +971,7 @@ async function kidCup() {
   let i = 0
   for (; i < rows.length; i++) {
     lis[i].className = 'now'
+    SND.play('stop0', { v: 0.35, rate: 1.3 })
     await nap(220)
     const lv = i < 2 ? 0 : i < 6 ? 0.12 : 0.24,
       win = R() < clamp(tr - lv + 0.1, 0.05, 0.95),
@@ -858,8 +979,10 @@ async function kidCup() {
       b = rnd(0, a - 1)
     lis[i].className = win ? 'w' : 'l'
     lis[i].children[1].textContent = win ? `${a}-${b}` : `${b}-${a}`
+    SND.play(win ? 'step' : 'lose', { v: 0.7, rate: win ? 1 + Math.min(i, 8) * 0.07 : 1 })
     if (!win) break
   }
+  if (i >= rows.length) SND.play('gold', { v: 0.85 })
   const r = rows[Math.min(i, rows.length - 1)],
     res = i >= rows.length ? '全国優勝' : r[1] === '決勝' ? `${r[0]} 準優勝` : `${r[0]} ${r[1]}敗退`
   $('cRes').innerHTML = `<b>${res}</b><small>${ROLE[P.role]}</small>`
@@ -945,9 +1068,11 @@ async function senshuken(T) {
       li.className = 'now'
       li.querySelector('.op').textContent = vs(m.opp)
       li.scrollIntoView({ block: 'center' })
+      SND.play('stop0', { v: 0.35, rate: 1.3 })
       await nap(260)
       P.goals += m.res.me.g
       li.className = m.res.win === 0 ? 'w' : 'l'
+      SND.play(m.res.win === 0 ? 'step' : 'lose', { v: 0.7, rate: m.res.win === 0 ? 1 + Math.min(shown, 8) * 0.07 : 1 })
       li.children[1].textContent = `${m.res.sc[0]}-${m.res.sc[1]}${m.res.pk ? ' PK' : ''}${m.res.me.g ? `　${m.res.me.g}G` : ''}`
       m.li = li
     }
@@ -963,6 +1088,7 @@ async function senshuken(T) {
     await new Promise(r => (T.wake = r))
   }
   const res = T.res
+  if (res === '全国優勝') SND.play('rainbow', { v: 0.85 })
   $('cRes').innerHTML =
     `<b>${res === '全国優勝' ? '日本一！' : res}</b><small>${ROLE[P.role]}${P.num ? `・背番号${P.num}` : ''}</small>`
   P.hist.push([`高${gy}`, `選手権 ${res}`, ROLE[P.role]])
@@ -1019,14 +1145,17 @@ async function univCup(C, ovr) {
   let i = 0
   for (; i < rows.length; i++) {
     lis[i].className = 'now'
+    SND.play('stop0', { v: 0.35, rate: 1.3 })
     await nap(220)
     const win = R() < clamp(tr - i * 0.06, 0.08, 0.92),
       a = rnd(1, 4),
       b = rnd(0, a - 1)
     lis[i].className = win ? 'w' : 'l'
     lis[i].children[1].textContent = win ? `${a}-${b}` : `${b}-${a}`
+    SND.play(win ? 'step' : 'lose', { v: 0.7, rate: win ? 1 + Math.min(i, 8) * 0.07 : 1 })
     if (!win) break
   }
+  if (i >= rows.length) SND.play('gold', { v: 0.85 })
   const r = rows[Math.min(i, rows.length - 1)],
     res = i >= rows.length ? '優勝' : r[1] === '決勝' ? '準優勝' : `${r[1]}敗退`
   $('cRes').innerHTML = `<b>${res === '優勝' ? '大学日本一！' : res}</b><small>${ROLE[role]}</small>`
@@ -1042,6 +1171,7 @@ async function lastWinter() {
   $('nNum').textContent = P.num || '—'
   $('nRole').textContent = ROLE[P.role]
   document.querySelector('.num').className = 'num' + (P.num && P.num <= 11 ? ' big' : '')
+  SND.play(P.role === 'star' ? 'gold' : P.role === 'xi' || P.role === 'reg' ? 'red' : P.role === 'bench' ? 'stop3' : 'lose', { v: 0.75 })
   await waitBtn($('btnNum'))
   $('btnNum').hidden = false
 }
@@ -1278,6 +1408,7 @@ async function proPhase(C, r) {
   logInit('プロの世界', `${r.lg} ${r.team}`)
   Object.assign(C, { k: 'pro', lg: r.lg, team: r.team, pro: true })
   if (r.lg === 'J1') C.j1 = true
+  SND.play('call', { v: 0.8 })
   logAdd(C, `${r.tag === 'トップ昇格' ? 'トップチームに昇格' : 'プロ入り'}　${r.lg} ${r.team}`, ovrOf(P.vals), true)
   const retire = rnd(0, 4)
   SKIP = false
@@ -1322,6 +1453,7 @@ async function proPhase(C, r) {
     if (C.age >= last || C.age >= 40) break
   }
   C.endAge = C.age
+  SND.play('retire', { v: 0.8 })
   logAdd(C, '現役を引退', ovrOf(P.vals), true)
   $('kTitle').textContent = '現役を引退'
 }
@@ -1338,6 +1470,7 @@ async function workAfter(C, wl, name) {
     logAdd(C, name, ovrOf(P.vals))
   }
   C.endAge = C.age
+  SND.play('retire', { v: 0.8 })
   logAdd(C, '現役を引退', ovrOf(P.vals), true)
   $('kTitle').textContent = '現役を引退'
 }
@@ -1368,6 +1501,7 @@ async function toast(line) {
   el.className = 'cut c5'
   el.innerHTML = `<img src="a/m_big.webp" alt=""><b>${line}</b>`
   el.hidden = false
+  SND.play('gold', { v: 0.8 })
   await wait(1200)
   el.hidden = true
   SKIP = false
@@ -1399,6 +1533,8 @@ function radar(vals) {
   return `<svg viewBox="0 0 100 100" width="110" height="110"><polygon points="${poly(44)}" fill="none" stroke="rgba(140,180,255,.35)"/><polygon points="${poly(22)}" fill="none" stroke="rgba(140,180,255,.2)"/><polygon points="${vals.map((v, i) => pt(i, (44 * clamp(v, 0, 99)) / 99).join(',')).join(' ')}" fill="rgba(90,160,255,.45)" stroke="#8fc2ff" stroke-width="1.5"/></svg>`
 }
 function endCard() {
+  SND.bgm(false)
+  SND.play('start', { v: 0.8 })
   const [ttl, kind] = title(),
     ovr = ovrOf(P.vals),
     rk = clamp(COHORT.length - below(COHORT, ovr + 0.5) + 1, 1, COHORT.length),
@@ -1506,5 +1642,7 @@ async function play() {
   endCard()
 }
 buildTable()
+$('sndBtn').classList.toggle('off', SND.muted)
+$('sndBtn').onclick = () => $('sndBtn').classList.toggle('off', SND.toggle())
 bootTitle()
 bootWorld()

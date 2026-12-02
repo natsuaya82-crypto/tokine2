@@ -918,3 +918,60 @@ iframe.simEng {
     transform: translateX(-100%);
   }
 }
+/* 大会：1画面に収める（段は高さに合わせて縮む） */
+#vCup {
+  height: calc(100svh - 32px - env(safe-area-inset-bottom));
+  min-height: 0;
+  gap: 8px;
+}
+#vCup h2 {
+  margin: 0;
+}
+#vCup .ladder {
+  flex: 1;
+  min-height: 0;
+  gap: 4px;
+}
+#vCup .ladder li {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 46px;
+  padding: 0 10px;
+  overflow: hidden;
+}
+#vCup .ladder li > span:first-child {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#vCup .ladder li .op {
+  display: inline;
+  margin-left: 8px;
+}
+/* 音のオン・オフ（右上） */
+#sndBtn {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  right: max(8px, calc(50% - 212px));
+  z-index: 30;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(8, 16, 34, 0.8);
+  color: var(--dim);
+  padding: 0;
+}
+#sndBtn .no,
+#sndBtn.off .on {
+  display: none;
+}
+#sndBtn.off .no {
+  display: inline;
+}
+#vSlot .hd {
+  padding-right: 40px;
+}
