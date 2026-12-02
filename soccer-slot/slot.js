@@ -1,0 +1,1068 @@
+// ── サッカー人生スロット（Web・叩き台）──
+// 青春イレブンの世界（game.html を見えないところで開く）に、1人の選手が紛れ込む。
+// 遊び方は「野球人生スロット」と同じ形（オーナー）：毎年6つの能力のリールを回す・色で伸びが決まる・成長期RUSH・分かれ道・最後の大会・結果のカード。
+// 能力はゲームの6つの大まかな数値（オーナー）。学校・部員・大会・試合のエンジン・卒業後の線はゲームのものをそのまま使う
+'use strict'
+const $ = id => document.getElementById(id)
+const R = Math.random
+const pick = a => a[Math.floor(R() * a.length)]
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+const wait = ms => new Promise(r => setTimeout(r, ms))
+const tap = el => new Promise(r => el.addEventListener('click', r, { once: true }))
+const fmt = n => Math.round(n).toLocaleString('ja-JP')
+function show(id) {
+  for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== id
+  scrollTo(0, 0)
+}
+
+// ================= ゲームの世界 =================
+let W = null
+const gx = s => W.eval(s)
+const js = v => JSON.stringify(v)
+const WORLD_CODE = String.raw`
+var SL = { T: {} }
+SL.init = pref => {
+  // ほかのページ（同じドメイン）の保存は消さない：ゲームのぶん（hsfc.〜）だけ
+  for (const k of Object.keys(localStorage)) if (k.startsWith('hsfc.')) localStorage.removeItem(k)
+  S.pref = pref
+  S.school = '見学'
+  openSchool()
+  G.tour = 99
+  G.help = new Proxy({}, { get: () => 1 })
+  $('talk').hidden = true
+}
+SL.prefs = () => Object.entries(PREF).map(([id, v]) => [id, v[0]])
+SL.reg = t => ((SL.T[skey(t)] = t), skey(t))
+SL.teams = pref => {
+  const seen = new Set(), out = []
+  const add = t => {
+    if (!t || t.pref !== pref || t.me) return
+    const k = SL.reg(t)
+    if (seen.has(k)) return
+    seen.add(k)
+    out.push({ k, name: t.name, lv: tierOf(t), hs: t.hs !== false, style: t.style })
+  }
+  prefSchools(pref).forEach(add)
+  for (const lv of [4, 5]) for (const id of uniqLeagues(lv)) tierOfPrefs(lv, id).forEach(add)
+  return out.filter(x => x.lv >= 0)
+}
+SL.str = k => schoolAvg(school(SL.T[k]))
+SL.lvName = lv => LV[lv].name()
+SL.prefName = id => prefName(id)
+SL.club = lg => obClub(lg)
+SL.youthClub = n => youthClub(n)
+SL.rname = () => [pickOf(SEI), pickOf(MEI)]
+SL.face = seed => faceHTML(newFace([], rng(hash('slot' + seed))), 70)
+SL.join = (k, me) => {
+  const t = SL.T[k], s = school(t)
+  s.ros = s.ros.filter(q => q.i !== 900)
+  s.ros.push({ s: me.sei, m: me.mei, p: me.pos, g: me.g, c: me.c.map(v => Math.max(1, Math.min(99, Math.round(v)))), hb: 0, ft: '右', i: 900, n: 0 })
+  oppNums(s.ros)
+  s.a = schoolAvg(s)
+  t.avg = s.a
+  const x = schoolXI(s), id = 'o:' + s.k + ':900', q = s.ros.find(q => q.i === 900)
+  return { a: s.a, id, num: q.n, role: x.xi.some(v => v.id === id) ? 'xi' : x.bench.some(v => v.id === id) ? 'bench' : 'out' }
+}
+SL.leave = k => {
+  const s = school(SL.T[k])
+  s.ros = s.ros.filter(q => q.i !== 900)
+}
+SL.nextYear = () => {
+  G.year++
+  ageSchools()
+}
+SL.prefDraw = pref => {
+  const pool = SL.teams(pref).filter(x => x.hs).map(x => ({ k: x.k, a: SL.str(x.k) })).sort((a, b) => b.a - a.a)
+  let n = 1
+  while (n < pool.length) n *= 2
+  return seedOrder(n).map(i => (pool[i - 1] ? pool[i - 1].k : null))
+}
+SL.natReps = pref => Object.keys(PREF).filter(id => id !== pref).map(id => SL.reg(natPickRep(id)))
+SL.ko = (ka, kb) => {
+  const a = SL.str(ka), b = SL.str(kb), [x, y] = sim(a, b)
+  if (x !== y) return { sc: [x, y], win: x > y ? 0 : 1 }
+  const e = koExtra(a, b)
+  return { sc: [x + e.ea, y + e.eb], pk: true, win: e.win ? 0 : 1 }
+}
+SL.name = k => SL.T[k].name
+SL.pref = k => prefName(SL.T[k].pref)
+SL.roundName = (i, n) => roundName(i, n)
+SL.league = k => {
+  const t = SL.T[k], lv = tierOf(t)
+  let peers = null, lid = t.pref
+  for (const id of lv >= 4 ? uniqLeagues(lv) : [t.pref]) {
+    const L = tierOfPrefs(lv, id)
+    if (L.some(x => skey(x) === k)) (peers = L), (lid = id)
+  }
+  peers = (peers || [t]).map(SL.reg)
+  const pt = Object.fromEntries(peers.map(p => [p, 0]))
+  for (const a of peers)
+    for (const b of peers) {
+      if (a === b) continue
+      const [x, y] = sim(SL.str(a), SL.str(b))
+      pt[a] += x > y ? 3 : x === y ? 1 : 0
+      pt[b] += y > x ? 3 : x === y ? 1 : 0
+    }
+  const tbl = peers.slice().sort((a, b) => pt[b] - pt[a])
+  return { name: leagueNameOf(lv, lid), rank: tbl.indexOf(k) + 1, n: tbl.length }
+}
+// 全国の高校3年生（部員）の総合の並び（同学年の中で何番目かに使う）
+SL.cohort = () => {
+  const v = []
+  for (const id of Object.keys(PREF))
+    for (const x of SL.teams(id)) {
+      if (!x.hs) continue
+      for (const q of school(SL.T[x.k]).ros) if (q.i !== 900 && q.g === 3) v.push(Math.round(q.c.reduce((a, b) => a + b, 0) / 6))
+    }
+  return v.sort((a, b) => a - b)
+}
+SL.rules = () => ({
+  proLine: proLine(),
+  league: OB_LEAGUE,
+  work: WORK_LV.map(l => [l[0](), l[1]]),
+  nat: NAT_LV.map(l => [l[0], l[1]]),
+  univ: UNIV_NAMES.map((n, u) => [n, univLine(u), univLeague(u)]),
+  abroad: OB_ABROAD_LV.map(l => [l[0], l[1], l[2], l[3]]),
+  univGo: UNIV_GO,
+  univUp: UNIV_UP,
+  workUp: WORK_UP,
+  recruit: RECRUIT_LV,
+})
+SL.watch = (ka, kb, mark, label) => {
+  const A = SL.T[ka], O = SL.T[kb], sa = school(A), so = school(O), hx = schoolXI(sa), ox = schoolXI(so),
+    m = { name: O.name, team: O, style: O.style, home: A.name, label },
+    tac = st => ({ dir: 0, mind: 1, line: 0, press: 0, trap: 0, ...(OPP_TAC[st] || {}) })
+  return JSON.parse(JSON.stringify({
+    type: 'setup', watch: true, mark, crowd: 1, venue: '', dirt: false, presented: PRESENTED_BY, ads: ADS,
+    tac: [tac(A.style), tac(O.style)],
+    homeXI: oppCapt(hx.xi.map(oppQ), hx.xi), homeBench: hx.bench.map(oppQ), homeFixed: !!sa.fix,
+    awayXI: oppCapt(ox.xi.map(oppQ), ox.xi), awayBench: ox.bench.map(oppQ), awayFixed: !!so.fix,
+    ko: true, autoSub: true, big: true, names: [A.name, O.name], kits: wearKits(m, A.name),
+    short: [shortName(A.name), shortName(O.name)], ovr: [schoolAvg(sa), schoolAvg(so)],
+    form: awayFormOf({ team: A, style: A.style }), awayForm: awayFormOf(m), xi: [], bench: [],
+  }))
+}
+`
+let COHORT = [] // 全国の高校3年生の総合（小さい順）
+// ゲームの世界を作り直す（ゲームは localStorage を消すので、何回目の人生かは残す）
+function initWorld(pref) {
+  const n = localStorage.getItem('slotLives')
+  gx(`SL.init('${pref}')`)
+  if (n) localStorage.setItem('slotLives', n)
+}
+function bootWorld() {
+  const fr = $('world')
+  const ready = () => {
+    W = fr.contentWindow
+    W.eval(WORLD_CODE)
+    initWorld('tokyo')
+    for (const [id, n] of gx('SL.prefs()'))
+      $('inPref').insertAdjacentHTML('beforeend', `<option value="${id}">${n}</option>`)
+    $('inPref').value = 'tokyo'
+    COHORT = gx('SL.cohort()')
+    $('cohortTop').textContent = fmt(COHORT.length)
+    $('boot').hidden = true
+    check()
+  }
+  const d = fr.contentDocument
+  if (d && d.readyState === 'complete' && fr.contentWindow.location.href !== 'about:blank') ready()
+  else fr.addEventListener('load', ready, { once: true })
+}
+
+// ================= 1年ぶんの抽選（野球人生スロットと同じ決まり） =================
+const YEARS = [
+  '小学1年',
+  '小学2年',
+  '小学3年',
+  '小学4年',
+  '小学5年',
+  '小学6年',
+  '中学1年',
+  '中学2年',
+  '中学3年',
+  '高校1年',
+  '高校2年',
+  '高校3年',
+]
+const ABIL = {
+  field: [
+    ['ic_pace', 'スピード'],
+    ['ic_phys', 'フィジカル'],
+    ['ic_pass', 'パス'],
+    ['ic_drib', 'ドリブル'],
+    ['ic_shoot', 'シュート'],
+    ['ic_def', '守備'],
+  ],
+  GK: [
+    ['ic_gsave', 'セービング'],
+    ['ic_gcatch', 'キャッチ'],
+    ['ic_gkick', 'キック'],
+    ['ic_grush', '飛び出し'],
+    ['ic_pace', 'スピード'],
+    ['ic_jump', 'ジャンプ'],
+  ],
+}
+// 段（+0・白・青・緑・赤・金・虹）の出やすさと伸び
+const BASE = [10, 42, 28, 13, 5, 1.7, 0.3],
+  LO = [0, 1, 3, 5, 7, 10, 15],
+  HI = [0, 2, 4, 6, 9, 13, 20]
+const TAL_P = [0.25, 0.3, 0.25, 0.13, 0.05, 0.02],
+  TAL_M = [0.8, 0.91, 1.0, 1.1, 1.22, 1.36]
+const STAGE = [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1.15, 1.15, 1.15, 1.05, 1.05, 1.05]
+const TYPES = ['早熟', '普通', '晩成'],
+  TYPE_P = [0.25, 0.5, 0.25]
+const RUSH_IN = [
+  [0.03, 0.03, 0.12, 0.12, 0.25, 0.25, 0.15, 0.15, 0.15, 0.05, 0.05, 0.05],
+  [0.01, 0.01, 0.04, 0.04, 0.12, 0.12, 0.28, 0.28, 0.28, 0.12, 0.12, 0.12],
+  [0, 0, 0.02, 0.02, 0.05, 0.05, 0.15, 0.15, 0.15, 0.3, 0.3, 0.3],
+]
+const GRADES = [
+  [90, 'S', '#ff5ec8'],
+  [80, 'A', '#d94ae0'],
+  [70, 'B', '#e8402e'],
+  [60, 'C', '#f08018'],
+  [50, 'D', '#e0b400'],
+  [40, 'E', '#3fae4a'],
+  [20, 'F', '#42a8e8'],
+  [0, 'G', '#9aa8bd'],
+]
+const gradeOf = v => GRADES.find(g => v >= g[0])
+const pickW = w => {
+  let s = 0
+  for (const x of w) s += x
+  let u = R() * s
+  for (let i = 0; i < w.length; i++) if ((u -= w[i]) < 0) return i
+  return w.length - 1
+}
+const rnd = (a, b) => a + Math.floor(R() * (b - a + 1))
+const mean = vals => vals.reduce((a, b) => a + b, 0) / vals.length
+const ovrOf = vals => Math.round(mean(vals)) // ゲームの総合（6つの大まかな数値の平均）
+function rollYear(L) {
+  let rush = null
+  if (L.rush > 0) {
+    if (L.rush < 4 && R() < 0.6) {
+      L.rush++
+      rush = 'keep'
+    } else {
+      L.rush = 0
+      rush = 'end'
+    }
+  }
+  if (L.rush === 0 && rush !== 'end' && R() < RUSH_IN[L.gtype][Math.min(11, L.y)]) {
+    L.rush = 1
+    rush = 'in'
+  }
+  const m = TAL_M[L.talent] * STAGE[Math.min(11, L.y)] * L.env * (L.rush ? 1.6 : 1)
+  const tiers = L.vals.map((v, i) => {
+    const mm = m * (i === L.good ? 1.25 : i === L.bad ? 0.8 : 1) * (v >= 85 ? 0.6 : v >= 70 ? 0.8 : 1)
+    return pickW(BASE.map((w, k) => w * Math.pow(mm, k)))
+  })
+  const gains = tiers.map((t, i) => Math.max(0, Math.min(99 - L.vals[i], rnd(LO[t], HI[t]))))
+  return { tiers, gains, rush, best: Math.max(...tiers) }
+}
+// 同学年の中での位置：同じ決まりで4000人ぶん回した表（年ごと）
+let TABLE = null
+function buildTable() {
+  TABLE = Array.from({ length: 12 }, () => [])
+  for (let n = 0; n < 4000; n++) {
+    const L = {
+      vals: [0, 0, 0, 0, 0, 0].map(() => rnd(3, 8)),
+      talent: pickW(TAL_P),
+      gtype: pickW(TYPE_P),
+      good: rnd(0, 5),
+      bad: -1,
+      rush: 0,
+      env: 1,
+    }
+    for (L.y = 0; L.y < 12; L.y++) {
+      const o = rollYear(L)
+      L.vals = L.vals.map((v, i) => v + o.gains[i])
+      TABLE[L.y].push(mean(L.vals))
+    }
+  }
+  for (const t of TABLE) t.sort((a, b) => a - b)
+}
+const below = (arr, v) => {
+  let lo = 0,
+    hi = arr.length
+  while (lo < hi) {
+    const m = (lo + hi) >> 1
+    if (arr[m] < v) lo = m + 1
+    else hi = m
+  }
+  return lo
+}
+const pctAt = (y, m) => below(TABLE[y], m) / TABLE[y].length // 0〜1（上ほど1）
+const rankNow = () =>
+  clamp(Math.round((1 - pctAt(Math.max(0, P.y - 1), mean(P.vals))) * COHORT.length), 1, COHORT.length)
+
+// ================= 選手 =================
+let P = null,
+  RULES = null
+const prefShort = id => gx(`SL.prefName('${id}')`).replace(/[都道府県]$/, '')
+function newLife(name, pref, pos) {
+  const ab = pos === 'GK' ? ABIL.GK : ABIL.field,
+    good = rnd(0, 5)
+  let nm = name.trim()
+  if (!nm) nm = gx('SL.rname()').join(' ')
+  const [sei, ...m] = nm.split(/\s+/)
+  return {
+    name: nm,
+    sei,
+    mei: m.join('') || '',
+    pref,
+    pos,
+    ab,
+    vals: ab.map(() => rnd(3, 8)),
+    good,
+    bad: (good + rnd(1, 5)) % 6,
+    talent: pickW(TAL_P),
+    gtype: pickW(TYPE_P),
+    rush: 0,
+    env: 1,
+    y: 0,
+    team: `${prefShort(pref)}サッカー少年団`,
+    stage: 'kid',
+    lamps: [],
+    hist: [],
+    role: 'rookie',
+    hs: null,
+    goals: 0,
+    nat: {},
+    face: gx(`SL.face(${js(nm + R())})`),
+  }
+}
+const ROLE = { rookie: '見習い', out: 'ベンチ外', bench: 'ベンチ入り', reg: 'スタメン', star: 'エース', xi: 'スタメン' }
+// 小中の役割：同学年の中での位置と学年（上の学年ほど出やすい）。強いチームほど出にくい
+function kidRole() {
+  const y = P.y,
+    st = y < 6 ? 0 : 1,
+    g = y - [0, 6][st],
+    senior = [6, 3][st] - g - 1
+  if (st === 0 && g < 3) return 'rookie'
+  const q = pctAt(y, mean(P.vals)) - (P.env - 1) * 2.5 - senior * 0.06
+  return q >= 0.9 ? 'star' : q >= 0.55 ? 'reg' : q >= 0.3 ? 'bench' : 'out'
+}
+
+// ================= はじめ =================
+let posSel = 'FW'
+const lives = () => +(localStorage.getItem('slotLives') || 1)
+function check() {
+  $('btnStart').disabled = !W
+  $('lifeN').textContent = `${lives()}回目の人生`
+}
+$('inPos').innerHTML = ['GK', 'DF', 'MF', 'FW']
+  .map(p => `<button data-p="${p}" class="${p === posSel ? 'on' : ''}">${p}</button>`)
+  .join('')
+$('inPos').onclick = e => {
+  const b = e.target.closest('[data-p]')
+  if (!b) return
+  posSel = b.dataset.p
+  for (const x of $('inPos').children) x.classList.toggle('on', x === b)
+}
+$('btnStart').onclick = () => {
+  const pref = $('inPref').value
+  initWorld(pref)
+  RULES = gx('SL.rules()')
+  P = newLife($('inName').value, pref, posSel)
+  play()
+}
+
+// ================= スロットの画面 =================
+const LAMP = ['#4a5878', '#cfd8ea', '#3a8bff', '#27e07c', '#ff2e4d', '#ffcf4a', '#ff4dd8']
+function drawReels(spinning) {
+  $('reels').innerHTML = P.ab
+    .map(([ic, n], i) => {
+      const v = P.vals[i],
+        g = gradeOf(v)
+      return `<div class="rl"><div class="rlh"><img src="a/${ic}.webp" alt="">${n}${i === P.good ? '<span class="tag">得意</span>' : i === P.bad ? '<span class="tag bad">苦手</span>' : ''}<span class="gv"><b style="color:${g[2]}">${g[1]}</b>${v}</span></div><div class="win${spinning ? ' spinning' : ''}" id="w${i}"><span>${spinning ? '+' + rnd(0, 9) : '?'}</span></div></div>`
+    })
+    .join('')
+}
+function drawHead(y = P.y) {
+  $('hYear').textContent = YEARS[Math.min(11, y)]
+  $('hTeam').textContent = P.team
+  const r = P.role
+  $('hRole').textContent = ROLE[r] || ''
+  $('hRole').className = 'role ' + (r === 'star' ? 'star' : r === 'reg' || r === 'xi' ? 'reg' : '')
+  $('prog').innerHTML = YEARS.map(
+    (_, i) => `<i style="${P.lamps[i] != null ? `background:${LAMP[P.lamps[i]]}` : ''}"></i>`,
+  ).join('')
+  $('fOvr').textContent = ovrOf(P.vals)
+  $('fRkL').textContent = `同学年 ${fmt(COHORT.length)}人中`
+  $('fRk').textContent = P.y ? fmt(rankNow()) : '—'
+}
+async function yearSpin() {
+  show('vSlot')
+  drawHead()
+  drawReels(false)
+  const panel = $('panel'),
+    btn = $('btnSpin')
+  panel.className = 'panel'
+  $('pTtl').className = 'pttl' + (P.rush ? ' rush' : '')
+  $('pTtl').textContent = P.rush ? '成長期RUSH 継続中' : 'タップして1年を回す'
+  $('fUp').textContent = ''
+  btn.querySelector('span').textContent = '回す'
+  btn.disabled = false
+  await Promise.race([tap(btn), tap(panel)])
+  btn.disabled = true
+  const before = ovrOf(P.vals),
+    o = rollYear(P)
+  // 予告：大きい当たりの年は、パネルが光る（外れることもある）
+  const yk =
+    o.best >= 6 ? 6 : o.best >= 5 && R() < 0.8 ? 5 : o.best >= 4 && R() < 0.55 ? 4 : o.best < 4 && R() < 0.05 ? 4 : 0
+  $('pTtl').className = 'pttl' + (o.rush === 'in' || P.rush ? ' rush' : '')
+  $('pTtl').textContent =
+    o.rush === 'in'
+      ? '成長期RUSH 突入！'
+      : o.rush === 'keep'
+        ? '成長期RUSH 継続'
+        : o.rush === 'end'
+          ? '成長期RUSH 終了'
+          : `${YEARS[P.y]}の成長`
+  drawReels(true)
+  if (yk) panel.className = 'panel y' + yk
+  await wait(700)
+  // 小さい順に止める（大きい当たりは最後まで回る）
+  const order = [0, 1, 2, 3, 4, 5].sort((a, b) => o.tiers[a] - o.tiers[b] || a - b)
+  for (const i of order) {
+    const w = $('w' + i)
+    w.className = `win t${o.tiers[i]} pop`
+    w.innerHTML = `<span>+${o.gains[i]}</span>`
+    P.vals[i] += o.gains[i]
+    await wait(o.tiers[i] >= 5 ? 650 : o.tiers[i] >= 4 ? 420 : 230)
+  }
+  P.lamps[P.y] = o.best
+  P.y++
+  if (P.stage !== 'hs') P.role = kidRole()
+  drawHead(P.y - 1)
+  const up = ovrOf(P.vals) - before
+  $('fUp').textContent = up > 0 ? `+${up}` : ''
+  for (let i = 0; i < 6; i++) {
+    const g = gradeOf(P.vals[i])
+    $('reels').children[i].querySelector('.gv').innerHTML = `<b style="color:${g[2]}">${g[1]}</b>${P.vals[i]}`
+  }
+  btn.querySelector('span').textContent = '次へ'
+  btn.disabled = false
+  await Promise.race([tap(btn), tap(panel)])
+}
+
+// ================= 分かれ道 =================
+function fork(when, title, say, opts, note = '') {
+  show('vFork')
+  $('fWhen').textContent = when
+  $('fTitle').textContent = title
+  $('fSay').innerHTML = say
+  $('fNote').textContent = note
+  $('fOpts').innerHTML = opts
+    .map(
+      (o, i) =>
+        `<button class="opt" data-i="${i}"><div class="im" style="background-image:url(a/${o.img}.webp)"></div><div class="bd">${o.tag ? `<span class="tg">${o.tag}</span>` : ''}<b>${o.name}</b><div class="kv">${(o.kv || []).map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div></div></button>`,
+    )
+    .join('')
+  return new Promise(r => {
+    $('fOpts').onclick = e => {
+      const b = e.target.closest('[data-i]')
+      if (b) r(opts[+b.dataset.i])
+    }
+  })
+}
+function jClubs() {
+  return gx(`SL.teams('${P.pref}')`)
+    .filter(x => !x.hs)
+    .map(x => ({ k: x.k, youth: x.name, club: gx(`SL.youthClub(${js(x.name)})`), lv: x.lv }))
+}
+const topPct = pc => Math.max(1, Math.round((1 - pc) * 100))
+async function forkJr() {
+  const J = jClubs(),
+    pc = pctAt(5, mean(P.vals)),
+    opts = [
+      {
+        name: `${prefShort(P.pref)}市立第${rnd(1, 9)}中学校`,
+        img: 'jhfield',
+        kv: [
+          ['伸び', 'ふつう'],
+          ['スタメン', '2人に1人'],
+        ],
+        env: 1,
+        jh: 'school',
+      },
+      {
+        name: `FC${prefShort(P.pref)}${pick(['ジュニアユース', 'ユナイテッド', 'レイズ'])}`,
+        img: 'ground',
+        kv: [
+          ['伸び', '少し伸びやすい'],
+          ['スタメン', '3人に1人'],
+        ],
+        env: 1.06,
+        jh: 'town',
+      },
+    ]
+  let say = `同学年の上位${topPct(pc)}%`
+  if (J.length && pc >= 0.8) {
+    const j = pick(J)
+    opts.unshift({
+      name: `${j.club} U-15`,
+      img: 'jyfield',
+      tag: 'スカウト',
+      kv: [
+        ['伸び', '金と虹が出やすい'],
+        ['スタメン', '5人に1人'],
+      ],
+      env: 1.12,
+      jh: 'jy',
+      jy: j,
+    })
+    say += '<br>Jクラブのジュニアユースから声がかかった'
+  }
+  const o = await fork('中学進学', 'どこでサッカーをする？', say, opts, 'どこを選んでも、プロへの道はある')
+  Object.assign(P, { team: o.name, env: o.env, jh: o.jh, jy: o.jy || null, stage: 'jh' })
+}
+// 高校：総合で声がかかる段が変わる（ゲームの新入生の線＝地区32・3部37・2部43・1部53・プラチナ63・ダイヤ70）
+async function forkHs() {
+  const ovr = ovrOf(P.vals),
+    T = gx(`SL.teams('${P.pref}')`),
+    hs = T.filter(x => x.hs),
+    top = Math.max(0, ...RULES.recruit.map((v, lv) => (ovr + 3 >= v ? lv : 0))),
+    tiers = [...new Set(hs.map(x => x.lv))].sort((a, b) => b - a),
+    best = tiers.find(lv => lv <= top) ?? tiers[tiers.length - 1],
+    lowest = tiers[tiers.length - 1],
+    opts = [],
+    pickTier = lv => pick(hs.filter(x => x.lv === lv)),
+    kv = x => [
+      ['リーグ', gx(`SL.lvName(${x.lv})`)],
+      ['チームの強さ', gx(`SL.str('${x.k}')`)],
+    ]
+  const a = pickTier(best)
+  opts.push({
+    k: a.k,
+    name: a.name,
+    img: best >= 4 ? 'champ' : 'school',
+    tag: best >= 3 ? '強豪' : 'スカウト',
+    kv: kv(a),
+    env: 1 + 0.03 * a.lv,
+  })
+  const second = tiers.find(lv => lv < best)
+  if (second != null && second !== lowest) {
+    const b = pickTier(second)
+    opts.push({ k: b.k, name: b.name, img: 'school', kv: kv(b), env: 1 + 0.03 * b.lv })
+  }
+  // 選べるのはいつも2つ以上（地元の高校は必ず入る。同じ段しか無ければ、同じ段の別の学校）
+  if (best === lowest) {
+    const c = pick(hs.filter(x => x.lv === lowest && x.k !== a.k))
+    if (c) opts.push({ k: c.k, name: c.name, img: 'gate', tag: '地元', kv: kv(c), env: 1, local: true })
+  } else {
+    const c = pickTier(lowest)
+    opts.push({ k: c.k, name: c.name, img: 'gate', tag: '地元', kv: kv(c), env: 1, local: true })
+  }
+  const Y = T.filter(x => !x.hs),
+    pc = pctAt(8, mean(P.vals)),
+    y = P.jy && pc >= 0.85 ? Y.find(x => x.k === P.jy.k) : pc >= 0.95 && Y.length ? pick(Y) : null
+  if (y)
+    opts.unshift({
+      k: y.k,
+      name: y.name,
+      img: 'jyfield',
+      tag: P.jy && P.jy.k === y.k ? '昇格' : 'スカウト',
+      kv: [...kv(y), ['', '選手権には出られない']],
+      env: 1.1,
+      youth: true,
+    })
+  const o = await fork(
+    '高校進学',
+    `総合 ${ovr}`,
+    `同学年の上位${topPct(pc)}%<br>声がかかったのは…`,
+    opts,
+    'ゲームの世界に実在する学校とユース',
+  )
+  Object.assign(P, {
+    hs: o.k,
+    team: o.name,
+    hsName: o.name,
+    env: o.env,
+    youth: !!o.youth,
+    local: !!o.local,
+    stage: 'hs',
+  })
+}
+function joinHs() {
+  const r = gx(`SL.join('${P.hs}', ${js({ sei: P.sei, mei: P.mei, pos: P.pos, g: clamp(P.y - 8, 1, 3), c: P.vals })})`)
+  P.role = r.role
+  P.mid = r.id
+  P.num = r.num
+  P.teamA = r.a
+}
+
+// ================= 大会 =================
+function roundNm(i, n) {
+  const r = n - i
+  return r === 1 ? '決勝' : r === 2 ? '準決勝' : r === 3 ? '準々決勝' : `${i + 1}回戦`
+}
+// 小中の最後の大会：地区 → 県 → 全国（チームの強さはその子の位置とチームから）
+async function kidCup() {
+  const rows = []
+  for (const [n, k] of [
+    ['地区大会', 2],
+    ['県大会', 4],
+    ['全国大会', 5],
+  ])
+    for (let i = 0; i < k; i++) rows.push([n, roundNm(i, k)])
+  show('vCup')
+  $('cWhen').textContent = YEARS[P.y - 1]
+  $('cTitle').textContent = P.y === 6 ? '小学校最後の大会' : '中学最後の大会'
+  $('cSub').textContent = `${P.team}・${ROLE[P.role]}`
+  $('cRes').innerHTML = ''
+  $('ladder').innerHTML = rows
+    .map(r => `<li><span>${r[0]} ${r[1]}</span><span class="sc"></span><span></span></li>`)
+    .join('')
+  const lis = $('ladder').children,
+    pc = pctAt(P.y - 1, mean(P.vals)),
+    tr = 0.45 + 0.35 * pc + (P.env - 1) * 1.5 + (P.role === 'star' ? 0.06 : P.role === 'reg' ? 0.03 : 0)
+  let i = 0
+  for (; i < rows.length; i++) {
+    lis[i].className = 'now'
+    await wait(380)
+    const lv = i < 2 ? 0 : i < 6 ? 0.12 : 0.24,
+      win = R() < clamp(tr - lv + 0.1, 0.05, 0.95),
+      a = rnd(1, 4),
+      b = rnd(0, a - 1)
+    lis[i].className = win ? 'w' : 'l'
+    lis[i].children[1].textContent = win ? `${a}-${b}` : `${b}-${a}`
+    if (!win) break
+  }
+  const r = rows[Math.min(i, rows.length - 1)],
+    res = i >= rows.length ? '全国優勝' : r[1] === '決勝' ? `${r[0]} 準優勝` : `${r[0]} ${r[1]}敗退`
+  $('cRes').innerHTML = `<b>${res}</b><small>${ROLE[P.role]}</small>`
+  P.hist.push([P.y === 6 ? '小6' : '中3', res, ROLE[P.role]])
+  $('btnCup').textContent = '次へ'
+  $('btnCup').hidden = false
+  await new Promise(r => ($('btnCup').onclick = r))
+  $('btnCup').hidden = true
+}
+// 高校の選手権：ゲームの世界の組み合わせ（県予選 → 全国の47代表）。うちの試合は「見る」も選べる（基本は見ない・オーナー）
+async function senshuken() {
+  joinHs()
+  const gy = P.y - 9
+  show('vCup')
+  $('cWhen').textContent = `${YEARS[P.y - 1]}・冬`
+  $('cTitle').textContent = '全国高校サッカー大会'
+  $('cSub').textContent = `${P.team}・${ROLE[P.role]}${P.num ? `・背番号${P.num}` : ''}`
+  $('cRes').innerHTML = ''
+  const draw = gx(`SL.prefDraw('${P.pref}')`),
+    pr = Math.log2(draw.length),
+    nr = 6,
+    rows = [...Array(pr).keys()]
+      .map(i => [`${prefShort(P.pref)}予選`, gx(`SL.roundName(${i}, ${pr})`)])
+      .concat([...Array(nr).keys()].map(i => ['全国', gx(`SL.roundName(${i}, ${nr})`)]))
+  $('ladder').innerHTML = rows
+    .map(r => `<li><span>${r[0]} ${r[1]}<small class="op"></small></span><span class="sc"></span><span></span></li>`)
+    .join('')
+  const lis = $('ladder').children
+  let row = 0
+  const run = async keys => {
+    let g = keys
+    while (g.length > 1) {
+      const nx = []
+      for (let i = 0; i < g.length; i += 2) {
+        const a = g[i],
+          b = g[i + 1]
+        if (!a || !b) {
+          nx.push(a || b)
+          continue
+        }
+        if (a !== P.hs && b !== P.hs) {
+          nx.push(gx(`SL.ko('${a}', '${b}')`).win === 0 ? a : b)
+          continue
+        }
+        const opp = a === P.hs ? b : a,
+          li = lis[row++]
+        li.className = 'now'
+        li.querySelector('.op').textContent =
+          `vs ${gx(`SL.name('${opp}')`)}（${gx(`SL.pref('${opp}')`)}・強さ ${gx(`SL.str('${opp}')`)}）`
+        li.children[2].innerHTML = '<button>見る</button>'
+        li.scrollIntoView({ block: 'center' })
+        $('btnCup').textContent = '結果だけ'
+        $('btnCup').hidden = false
+        const watch = await new Promise(r => {
+          li.children[2].firstChild.onclick = () => r(true)
+          $('btnCup').onclick = () => r(false)
+        })
+        $('btnCup').hidden = true
+        li.children[2].innerHTML = ''
+        let res
+        if (watch) res = await watchMatch(opp, rows[row - 1].join(' '))
+        else {
+          res = gx(`SL.ko('${P.hs}', '${opp}')`)
+          res.me = myGoals(res.sc[0])
+          await wait(250)
+        }
+        P.goals += res.me.g
+        li.className = res.win === 0 ? 'w' : 'l'
+        li.children[1].textContent = `${res.sc[0]}-${res.sc[1]}${res.pk ? ' PK' : ''}${res.me.g ? `　${res.me.g}G` : ''}`
+        if (res.win !== 0) return rows[row - 1]
+        nx.push(P.hs)
+      }
+      g = nx
+    }
+    return null
+  }
+  let res
+  const out = await run(draw)
+  if (out) res = out[1] === '決勝' ? `${out[0]} 準優勝` : `${out[0]} ${out[1]}敗退`
+  else {
+    const nat = shuffle([P.hs, ...gx(`SL.natReps('${P.pref}')`)])
+    while (nat.length < 64) nat.push(null)
+    const out2 = await run(shuffle(nat))
+    res = out2 ? (out2[1] === '決勝' ? '全国 準優勝' : `全国 ${out2[1]}敗退`) : '全国優勝'
+  }
+  $('cRes').innerHTML =
+    `<b>${res === '全国優勝' ? '日本一！' : res}</b><small>${ROLE[P.role]}${P.num ? `・背番号${P.num}` : ''}</small>`
+  P.hist.push([`高${gy}`, `選手権 ${res}`, ROLE[P.role]])
+  $('btnCup').textContent = '次へ'
+  $('btnCup').hidden = false
+  await new Promise(r => ($('btnCup').onclick = r))
+  $('btnCup').hidden = true
+}
+async function youthYear() {
+  joinHs()
+  const L = gx(`SL.league('${P.hs}')`)
+  show('vCup')
+  $('cWhen').textContent = YEARS[P.y - 1]
+  $('cTitle').textContent = L.name
+  $('cSub').textContent = `${P.team}・${ROLE[P.role]}`
+  $('ladder').innerHTML = ''
+  $('cRes').innerHTML = `<b>${L.rank}位</b><small>${L.n}チーム中</small>`
+  P.hist.push([`高${P.y - 9}`, `${L.name} ${L.rank}位`, ROLE[P.role]])
+  $('btnCup').textContent = '次へ'
+  $('btnCup').hidden = false
+  await new Promise(r => ($('btnCup').onclick = r))
+  $('btnCup').hidden = true
+}
+function myGoals(teamGoals) {
+  if (P.role !== 'xi') return { g: 0 }
+  const sh = { GK: 0, DF: 0.08, MF: 0.22, FW: 0.42 }[P.pos] * Math.max(0.5, 1 + (ovrOf(P.vals) - P.teamA) / 12)
+  let g = 0
+  for (let i = 0; i < teamGoals; i++) if (R() < sh) g++
+  return { g }
+}
+const shuffle = a => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(R() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+// 最後の冬：背番号
+async function lastWinter() {
+  joinHs()
+  show('vNum')
+  $('nWhen').textContent = '高校3年・冬'
+  $('nTitle').textContent = P.youth ? '最後のシーズン' : '最後の冬'
+  $('nSub').textContent = P.team
+  $('nNum').textContent = P.num || '—'
+  $('nRole').textContent = ROLE[P.role]
+  document.querySelector('.num').className = 'num' + (P.num && P.num <= 11 ? ' big' : '')
+  await tap($('btnNum'))
+}
+
+// ================= 試合を見る（ゲームの試合のエンジン・自分に▼） =================
+function watchMatch(opp, ttl) {
+  return new Promise(res => {
+    const setup = gx(`SL.watch('${P.hs}', '${opp}', '${P.mid}', ${js(ttl)})`),
+      box = $('watch'),
+      fr = document.createElement('iframe')
+    fr.src = 'match.html'
+    fr.title = '試合'
+    $('watchTtl').textContent = ttl
+    box.appendChild(fr)
+    box.hidden = false
+    const on = e => {
+      if (e.source !== fr.contentWindow) return
+      const d = e.data
+      if (d.type === 'ready') fr.contentWindow.postMessage(setup, '*')
+      if (d.type === 'watchMenu') fr.contentWindow.postMessage({ type: 'wmenu' }, '*')
+      if (d.type === 'result') {
+        removeEventListener('message', on)
+        fr.remove()
+        box.hidden = true
+        const me = (d.players || []).find(p => p.id === P.mid) || {},
+          win = d.score[0] !== d.score[1] ? (d.score[0] > d.score[1] ? 0 : 1) : d.pk ? (d.pk[0] > d.pk[1] ? 0 : 1) : 0
+        res({ sc: d.score, pk: !!d.pk, win, me: { g: me.g || 0, rt: me.rating || 0 } })
+      }
+    }
+    addEventListener('message', on)
+    $('btnSkip').onclick = () => {
+      try {
+        fr.contentWindow.watchSkip()
+      } catch (e) {}
+    }
+  })
+}
+
+// ================= 卒業してから（ゲームのOBと同じ線） =================
+async function career() {
+  show('vCareer')
+  $('kLog').innerHTML = ''
+  $('kWhen').textContent = '卒業してから'
+  const C = {
+    age: 18,
+    k: null,
+    team: '',
+    lg: null,
+    uy: 0,
+    wl: null,
+    end: false,
+    pro: false,
+    j1: false,
+    abroad: false,
+    years: {},
+  }
+  P.car = C
+  let ovr = ovrOf(P.vals)
+  P.best = ovr
+  const add = (t, v, hi) =>
+    $('kLog').insertAdjacentHTML(
+      'beforeend',
+      `<li class="${hi ? 'hi' : ''}"><span>${C.age}歳　${t}</span><b>${v ?? ''}</b></li>`,
+    )
+  const proEntry = o => (o >= RULES.proLine ? (RULES.league.find(l => o >= l[1]) || ['J3'])[0] : null)
+  const toPro = (lg, how) => {
+    Object.assign(C, {
+      k: 'pro',
+      lg,
+      pro: true,
+      team: how === 'top' ? P.hsName.replace(/ユース$/, '') : gx(`SL.club('${lg}')`),
+    })
+    if (lg === 'J1') C.j1 = true
+    add(`${how === 'top' ? 'トップチームに昇格' : 'プロ入り'}　${lg} ${C.team}`, ovr, true)
+  }
+  const toWork = () => {
+    C.wl = RULES.work.findIndex(l => ovr >= l[1])
+    Object.assign(C, { k: 'work', team: RULES.work[C.wl][0] })
+    add(C.team, ovr)
+  }
+  const natCheck = () => {
+    for (const [n, v] of RULES.nat)
+      if ((n === 'フル' || C.age <= +n.slice(1)) && ovr >= v) {
+        const key = n === 'フル' ? 'A代表' : `${n}代表`
+        P.nat[key] = (P.nat[key] || 0) + 1
+        add(`${key}に選ばれた！`, '★', true)
+        return
+      }
+  }
+  const lg = proEntry(ovr)
+  $('kTitle').textContent = lg ? 'プロの世界へ' : 'その先へ'
+  if (lg) toPro(lg, P.youth ? 'top' : 'hs')
+  else if (R() < RULES.univGo) {
+    const ok = RULES.univ.filter(u => ovr >= u[1])
+    if (ok.length) {
+      const u = pick(ok.slice(0, 2))
+      Object.assign(C, { k: 'univ', team: u[0], uy: 1 })
+      add(`${u[0]}（${u[2]}）`, ovr)
+    } else toWork()
+  } else toWork()
+  natCheck()
+  const grow = () => {
+    const a = C.age,
+      base = a <= 20 ? 0.75 : a <= 23 ? 0.5 : a <= 27 ? 0.25 : a <= 30 ? 0 : -1,
+      bonus =
+        C.k === 'pro' || C.k === 'abroad'
+          ? 0.25
+          : C.k === 'work' && C.wl <= 2 && a <= 22
+            ? RULES.workUp - base
+            : C.k === 'work'
+              ? -0.5
+              : C.k === 'univ' && a <= 22
+                ? RULES.univUp - base
+                : 0,
+      gt = a <= 27 ? [-0.25, 0, 0.25][P.gtype] : 0
+    ovr = clamp(ovr + Math.floor(base + bonus + gt + (R() - 0.5) + R()), 30, 99)
+    P.best = Math.max(P.best, ovr)
+  }
+  const step = () => {
+    C.age++
+    grow()
+    if (C.k === 'univ') {
+      C.uy++
+      if (C.uy > 4) {
+        const l = proEntry(ovr)
+        if (l) toPro(l, 'univ')
+        else if (R() < 0.5) toWork()
+        else {
+          C.end = true
+          add('大学を卒業。サッカーは大学まで', ovr)
+          return
+        }
+      } else add(`${C.team} ${C.uy}年`, ovr)
+    } else if (C.k === 'pro') {
+      const ab = RULES.abroad.find(l => ovr >= l[1]),
+        stay = RULES.league.find(l => l[0] === C.lg),
+        up = RULES.league.find(l => ovr >= l[1])
+      if (ab && C.age <= 30) {
+        Object.assign(C, { k: 'abroad', abroad: true, team: `${pick(ab[3])}・${ab[0]}` })
+        add(`海外移籍　${C.team}`, ovr, true)
+      } else if (up && RULES.league.indexOf(up) < RULES.league.indexOf(stay)) {
+        Object.assign(C, { lg: up[0], team: gx(`SL.club('${up[0]}')`) })
+        if (up[0] === 'J1') C.j1 = true
+        add(`${up[0]}へ移籍　${C.team}`, ovr, true)
+      } else if (ovr < stay[2]) {
+        const dn = RULES.league[RULES.league.indexOf(stay) + 1]
+        if (dn && ovr >= dn[2]) {
+          Object.assign(C, { lg: dn[0], team: gx(`SL.club('${dn[0]}')`) })
+          add(`${dn[0]}へ移籍　${C.team}`, ovr)
+        } else toWork()
+      } else add(`${C.lg} ${C.team}`, ovr)
+    } else if (C.k === 'abroad') {
+      if (!RULES.abroad.find(l => ovr >= l[2])) {
+        Object.assign(C, { k: 'pro', lg: 'J1', team: gx(`SL.club('J1')`) })
+        add(`日本に戻る　J1 ${C.team}`, ovr)
+      } else add(C.team, ovr)
+    } else if (C.k === 'work') {
+      const l = C.age <= 22 ? proEntry(ovr) : null
+      if (l) toPro(l, 'work')
+      else add(C.team, ovr)
+    }
+    const yk = C.k === 'pro' ? C.lg : C.k
+    if (yk) C.years[yk] = (C.years[yk] || 0) + 1
+    natCheck()
+    if ((C.age >= 35 && C.k !== 'abroad') || C.age >= 37 || (C.k === 'work' && C.age >= 30)) {
+      C.end = true
+      add('現役を引退', ovr)
+    }
+  }
+  // 1年ずつ自動で流れる（スキップで最後まで）
+  const btn = $('btnCareer')
+  btn.textContent = 'スキップ'
+  let fast = false
+  btn.onclick = () => (fast = true)
+  while (!C.end) {
+    await wait(fast ? 0 : 650)
+    step()
+    if ($('kLog').lastElementChild) $('kLog').lastElementChild.scrollIntoView({ block: 'end' })
+  }
+  P.final = ovr
+  $('kTitle').textContent = 'ここでサッカーを終えた'
+  btn.textContent = '結果を見る'
+  await new Promise(r => (btn.onclick = r))
+}
+
+// ================= 結果のカード =================
+function title() {
+  const c = P.car || {},
+    won = P.hist.some(h => /選手権 全国優勝/.test(h[1])),
+    nat = P.hist.some(h => /選手権 全国/.test(h[1])),
+    pos = { GK: '守護神', DF: 'ディフェンダー', MF: '司令塔', FW: 'ストライカー' }[P.pos]
+  if (P.nat['A代表']) return ['日の丸の背番号', 'rainbow']
+  if (c.abroad) return [`海を渡った${pos}`, 'rainbow']
+  if (c.j1) return ['J1の主力', 'gold']
+  if (won) return ['選手権の英雄', 'gold']
+  if (c.pro) return ['Jリーガー', 'gold']
+  if (nat && P.local) return ['公立の星', '']
+  if (nat) return ['全国の舞台へ', '']
+  if (P.youth) return ['ユースの誇り', '']
+  if (P.hist.some(h => /全国優勝/.test(h[1]))) return ['かつての神童', '']
+  return ['青春をかけた', '']
+}
+function radar(vals) {
+  const pt = (i, r) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 3
+      return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r].map(v => v.toFixed(1))
+    },
+    poly = r => [0, 1, 2, 3, 4, 5].map(i => pt(i, r).join(',')).join(' ')
+  return `<svg viewBox="0 0 100 100" width="110" height="110"><polygon points="${poly(44)}" fill="none" stroke="rgba(140,180,255,.35)"/><polygon points="${poly(22)}" fill="none" stroke="rgba(140,180,255,.2)"/><polygon points="${vals.map((v, i) => pt(i, (44 * clamp(v, 0, 99)) / 99).join(',')).join(' ')}" fill="rgba(90,160,255,.45)" stroke="#8fc2ff" stroke-width="1.5"/></svg>`
+}
+function endCard() {
+  const [ttl, kind] = title(),
+    ovr = ovrOf(P.vals),
+    rk = clamp(COHORT.length - below(COHORT, ovr + 0.5) + 1, 1, COHORT.length),
+    c = P.car || {},
+    yrs = Object.entries(c.years || {})
+      .filter(([k]) => /^J/.test(k) || k === 'abroad')
+      .map(([k, v]) => `${k === 'abroad' ? '海外' : k} ${v}年`)
+  P.rank = rk
+  show('vEnd')
+  $('card').className = 'card ' + kind
+  $('card').innerHTML = `<div class="ch"><span>サッカー人生スロット</span><i>${lives()}回目の人生</i></div>
+  <div class="ctop"><div class="fc">${P.face}</div><div><div class="ctitle">${ttl}</div><div class="cname">${P.name}<i>${P.pos}</i></div></div></div>
+  <div class="cnums"><div><small>総合（高3）</small><b>${ovr}</b></div><div class="rkb"><small>同学年 ${fmt(COHORT.length)}人中</small><b>${fmt(rk)}</b></div></div>
+  <div class="cmid">${radar(P.vals)}<div class="cst">${P.ab.map(([, n], i) => `<span>${n}<em><b style="color:${gradeOf(P.vals[i])[2]}">${gradeOf(P.vals[i])[1]}</b> ${P.vals[i]}</em></span>`).join('')}</div></div>
+  <div class="chist">${P.hist.map(h => `<div><span>${h[0]}</span><span>${h[1]}</span><span>${h[2]}</span></div>`).join('')}</div>
+  <div class="cfoot"><span>高校通算 ${P.goals}ゴール　${P.hsName}</span><span class="tal">素質 <i>${'■'.repeat(P.talent + 1)}</i>${'□'.repeat(5 - P.talent)}　${TYPES[P.gtype]}</span></div>`
+  const nat = Object.entries(P.nat)
+    .map(([k, v]) => `${k}${v}回`)
+    .join('・')
+  $('after').textContent =
+    `その後　${c.pro ? yrs.join('・') || 'プロ' : (c.years || {}).univ ? '大学でプレー' : '社会人でプレー'}${nat ? `　${nat}` : ''}　最高総合 ${P.best}`
+  const txt = `【サッカー人生スロット】${P.name}（${P.pos}）は「${ttl}」。高3で同学年${fmt(COHORT.length)}人中${fmt(rk)}位、最高総合${P.best}。#青春イレブン`
+  $('btnShare').href =
+    `https://x.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(location.origin + location.pathname)}`
+  $('lifeN2').textContent = `${lives() + 1}回目の人生へ`
+}
+// 画像を保存：カードを1枚の絵にする
+$('btnSave').onclick = () => {
+  const cv = document.createElement('canvas'),
+    w = 720,
+    h = 1000,
+    g = cv.getContext('2d'),
+    [ttl] = title()
+  cv.width = w
+  cv.height = h
+  const gr = g.createLinearGradient(0, 0, w, h)
+  gr.addColorStop(0, '#1d3d7a')
+  gr.addColorStop(1, '#08101f')
+  g.fillStyle = gr
+  g.fillRect(0, 0, w, h)
+  g.strokeStyle = '#5a8cff'
+  g.lineWidth = 6
+  g.strokeRect(3, 3, w - 6, h - 6)
+  g.fillStyle = '#fff'
+  g.font = '28px Dot'
+  g.fillText('サッカー人生スロット', 40, 70)
+  g.font = '64px Dot'
+  g.fillStyle = '#ffcf4a'
+  g.fillText(ttl, 40, 170)
+  g.fillStyle = '#fff'
+  g.font = '34px Dot'
+  g.fillText(`${P.name}　${P.pos}`, 40, 230)
+  g.font = '28px Dot'
+  g.fillText(`総合 ${ovrOf(P.vals)}　同学年 ${fmt(COHORT.length)}人中 ${fmt(P.rank)}位`, 40, 300)
+  P.ab.forEach(([, n], i) =>
+    g.fillText(`${n} ${gradeOf(P.vals[i])[1]} ${P.vals[i]}`, 40 + (i % 2) * 320, 370 + Math.floor(i / 2) * 50),
+  )
+  P.hist.forEach((x, i) => g.fillText(`${x[0]}　${x[1]}　${x[2]}`, 40, 560 + i * 44))
+  g.fillStyle = '#9fb3d9'
+  g.fillText($('after').textContent, 40, 900, 640)
+  const a = document.createElement('a')
+  a.download = 'soccer-slot.png'
+  a.href = cv.toDataURL('image/png')
+  a.click()
+}
+$('btnAgain').onclick = () => {
+  localStorage.setItem('slotLives', lives() + 1)
+  location.reload()
+}
+
+// ================= 全体の流れ =================
+async function play() {
+  P.y = 0
+  while (P.y < 12) {
+    if (P.y === 6) await forkJr()
+    if (P.y === 9) {
+      await forkHs()
+      joinHs()
+    }
+    if (P.y === 11) await lastWinter()
+    await yearSpin()
+    if (P.y === 6 || P.y === 9) await kidCup()
+    if (P.y >= 10) {
+      if (P.youth) await youthYear()
+      else await senshuken()
+      gx(`SL.leave('${P.hs}')`)
+      gx('SL.nextYear()')
+    }
+  }
+  await career()
+  endCard()
+}
+buildTable()
+bootWorld()

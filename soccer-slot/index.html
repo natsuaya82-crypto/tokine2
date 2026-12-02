@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/soccer-slot/" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <title>サッカー人生スロット｜青春イレブンの世界で、どこまで行ける？</title>
+    <meta
+      name="description"
+      content="名前と都道府県とポジションを決めて、1年ずつスロットを回す。青春イレブンの世界の高校で、選手権の頂点へ。"
+    />
+    <link rel="stylesheet" href="slot.css" />
+  </head>
+  <body>
+    <div id="bg"></div>
+    <main id="app">
+      <!-- はじめ -->
+      <section id="vStart" class="view">
+        <div class="kick">同い年の高校サッカー部員 <b id="cohortTop">—</b>人</div>
+        <h1 class="logo">サッカー人生<br />スロット</h1>
+        <p class="lead">青春イレブンの世界に、1人の選手が紛れ込む。</p>
+        <label class="fld">名前<input id="inName" maxlength="12" placeholder="空ならランダムで名前が付きます" /></label>
+        <label class="fld">都道府県<select id="inPref"></select></label>
+        <div class="fld">
+          ポジション
+          <div id="inPos" class="seg"></div>
+        </div>
+        <button id="btnStart" class="red" disabled>はじめる <small id="lifeN">1回目の人生</small></button>
+        <p id="boot" class="note">世界を読み込んでいます…</p>
+      </section>
+
+      <!-- スロット -->
+      <section id="vSlot" class="view" hidden>
+        <header class="hd">
+          <div class="hdl"><b id="hYear"></b><span id="hTeam"></span></div>
+          <span id="hRole" class="role"></span>
+        </header>
+        <div class="prog">
+          <div id="prog"></div>
+          <div class="progl"><span>小学</span><span>中学</span><span>高校</span></div>
+        </div>
+        <div id="panel" class="panel">
+          <div id="pTtl" class="pttl">タップして1年を回す</div>
+          <div id="reels" class="reels"></div>
+        </div>
+        <footer class="ft">
+          <div class="tot"><small>総合</small><b id="fOvr">0</b><i id="fUp"></i></div>
+          <button id="btnSpin" class="spin" aria-label="回す"><span>回す</span></button>
+          <div class="rk"><small id="fRkL">同学年</small><b id="fRk">—</b></div>
+        </footer>
+      </section>
+
+      <!-- 分かれ道 -->
+      <section id="vFork" class="view" hidden>
+        <div class="kick" id="fWhen"></div>
+        <h2 id="fTitle"></h2>
+        <p id="fSay" class="say"></p>
+        <div id="fOpts" class="opts"></div>
+        <p class="note" id="fNote"></p>
+      </section>
+
+      <!-- 大会 -->
+      <section id="vCup" class="view" hidden>
+        <div class="kick" id="cWhen"></div>
+        <h2 id="cTitle"></h2>
+        <p class="say" id="cSub"></p>
+        <ol id="ladder" class="ladder"></ol>
+        <div id="cRes" class="cres"></div>
+        <button id="btnCup" class="red" hidden>次へ</button>
+      </section>
+
+      <!-- 背番号 -->
+      <section id="vNum" class="view" hidden>
+        <div class="kick" id="nWhen"></div>
+        <h2 id="nTitle">最後の冬</h2>
+        <p class="say" id="nSub"></p>
+        <div class="num"><small>背番号</small><b id="nNum"></b><span id="nRole"></span></div>
+        <button id="btnNum" class="red">次へ</button>
+      </section>
+
+      <!-- 卒業後 -->
+      <section id="vCareer" class="view" hidden>
+        <div class="kick" id="kWhen"></div>
+        <h2 id="kTitle"></h2>
+        <p class="say" id="kSub"></p>
+        <ol id="kLog" class="klog"></ol>
+        <button id="btnCareer" class="red">次へ</button>
+      </section>
+
+      <!-- 結果 -->
+      <section id="vEnd" class="view" hidden>
+        <div id="card" class="card"></div>
+        <p class="after" id="after"></p>
+        <a class="dl" href="https://apps.apple.com/" target="_blank" rel="noopener"
+          ><small>もっと本格的に遊ぶなら</small><b>青春イレブンをダウンロード</b><i>›</i></a
+        >
+        <div class="two">
+          <a id="btnShare" class="dark" target="_blank" rel="noopener">𝕏 でシェア</a>
+          <button id="btnSave" class="dark">画像を保存</button>
+        </div>
+        <button id="btnAgain" class="red">もう1回 <small id="lifeN2"></small></button>
+      </section>
+    </main>
+
+    <!-- 試合を見る -->
+    <div id="watch" hidden>
+      <div id="watchBar"><span id="watchTtl"></span><button id="btnSkip">スキップ</button></div>
+    </div>
+    <!-- ゲームの世界（見えない） -->
+    <iframe id="world" src="game.html" title="world" aria-hidden="true"></iframe>
+    <script src="slot.js"></script>
+  </body>
+</html>
