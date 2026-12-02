@@ -284,11 +284,11 @@ function rollYear(L) {
       rush = 'end'
     }
   }
-  if (L.rush === 0 && rush !== 'end' && R() < RUSH_IN[L.gtype][Math.min(11, L.y)]) {
+  if (L.rush === 0 && rush !== 'end' && R() < (L.ph ? L.ph.rush : RUSH_IN[L.gtype][Math.min(11, L.y)])) {
     L.rush = 1
     rush = 'in'
   }
-  const m = TAL_M[L.talent] * STAGE[Math.min(11, L.y)] * L.env * (L.rush ? 1.6 : 1)
+  const m = TAL_M[L.talent] * (L.ph ? L.ph.m : STAGE[Math.min(11, L.y)]) * L.env * (L.rush ? 1.6 : 1)
   const tiers = L.vals.map((v, i) => {
     const mm = m * (i === L.good ? 1.25 : i === L.bad ? 0.8 : 1) * (v >= 85 ? 0.6 : v >= 70 ? 0.8 : 1)
     return pickW(BASE.map((w, k) => w * Math.pow(mm, k)))
@@ -418,18 +418,29 @@ function drawReels(spinning) {
     })
     .join('')
 }
-function drawHead(y = P.y) {
-  $('hYear').textContent = YEARS[Math.min(11, y)]
+const yearLabel = (d = 0) =>
+  P.ph ? P.ph.labels[Math.min(P.ph.labels.length - 1, P.ph.i + d)] : YEARS[Math.min(11, P.y + d)]
+function drawHead(d = 0) {
+  $('hYear').textContent = yearLabel(d)
   $('hTeam').textContent = P.team
   const r = P.role
   $('hRole').textContent = ROLE[r] || ''
   $('hRole').className = 'role ' + (r === 'star' ? 'star' : r === 'reg' || r === 'xi' ? 'reg' : '')
-  $('prog').innerHTML = YEARS.map(
-    (_, i) => `<i style="${P.lamps[i] != null ? `background:${LAMP[P.lamps[i]]}` : ''}"></i>`,
-  ).join('')
+  const segs = P.ph ? P.ph.labels : YEARS,
+    lamps = P.ph ? P.ph.lamps : P.lamps
+  $('prog').style.gridTemplateColumns = `repeat(${segs.length}, 1fr)`
+  $('prog').innerHTML = segs
+    .map((_, i) => `<i style="${lamps[i] != null ? `background:${LAMP[lamps[i]]}` : ''}"></i>`)
+    .join('')
+  document.querySelector('.progl').hidden = !!P.ph
   $('fOvr').textContent = ovrOf(P.vals)
   $('fRkL').textContent = `同学年 ${fmt(COHORT.length)}人中`
-  $('fRk').textContent = P.y ? fmt(rankNow()) : '—'
+  // 高校を出たあとは、全国の高校3年生（ゲームの世界）の総合と比べる
+  $('fRk').textContent = P.ph
+    ? fmt(clamp(COHORT.length - below(COHORT, ovrOf(P.vals) + 0.5) + 1, 1, COHORT.length))
+    : P.y
+      ? fmt(rankNow())
+      : '—'
 }
 async function yearSpin() {
   const panel = $('panel'),
@@ -460,7 +471,7 @@ async function yearSpin() {
         ? '成長期RUSH 継続'
         : o.rush === 'end'
           ? '成長期RUSH 終了'
-          : `${YEARS[P.y]}の成長`
+          : `${yearLabel()}の成長`
   drawReels(true)
   panel.className = 'panel' + (yk ? ' y' + yk : '')
   // カットイン：大きい当たりの予告・成長期RUSH（野球人生スロットと同じく、割り込んでくる演出）
@@ -475,10 +486,16 @@ async function yearSpin() {
     P.vals[i] += o.gains[i]
     await nap(o.tiers[i] >= 5 ? 450 : o.tiers[i] >= 4 ? 260 : 90)
   }
-  P.lamps[P.y] = o.best
-  P.y++
-  if (P.stage !== 'hs') P.role = kidRole()
-  drawHead(P.y - 1)
+  if (P.ph) {
+    P.ph.lamps[P.ph.i] = o.best
+    P.ph.i++
+    P.role = P.ph.role()
+  } else {
+    P.lamps[P.y] = o.best
+    P.y++
+    if (P.stage !== 'hs') P.role = kidRole()
+  }
+  drawHead(-1)
   const up = ovrOf(P.vals) - before
   $('fUp').textContent = up > 0 ? `+${up}` : ''
   for (let i = 0; i < 6; i++) {
@@ -798,12 +815,12 @@ const shuffle = a => {
 }
 // 大学4年の大会（全日本大学選手権）：大学の段と、その子の総合から
 async function univCup(C, ovr) {
-  const u = RULES.univ.find(x => x[0] === C.team) || RULES.univ[RULES.univ.length - 1],
+  const u = RULES.univ.find(x => x[0] === P.team) || RULES.univ[RULES.univ.length - 1],
     ui = RULES.univ.indexOf(u),
     role = ovr >= u[1] + 4 ? 'reg' : ovr >= u[1] ? 'bench' : 'out',
     rows = [...Array(5).keys()].map(i => ['全日本大学選手権', roundNm(i, 5)])
   show('vCup')
-  $('cWhen').textContent = `${C.team} 4年`
+  $('cWhen').textContent = `${P.team} 4年`
   $('cTitle').textContent = '全日本大学選手権'
   $('cSub').textContent = `${u[2]}・${ROLE[role]}`
   $('cRes').innerHTML = ''
@@ -906,165 +923,261 @@ function watchMatch(opp, ttl, seed) {
   })
 }
 
-// ================= 卒業してから（ゲームのOBと同じ線） =================
-async function career() {
-  show('vCareer')
-  $('kLog').innerHTML = ''
-  $('kWhen').textContent = '卒業してから'
-  const C = {
-    age: 18,
-    k: null,
-    team: '',
-    lg: null,
-    uy: 0,
-    wl: null,
-    end: false,
-    pro: false,
-    j1: false,
-    abroad: false,
-    years: {},
-  }
-  P.car = C
-  let ovr = ovrOf(P.vals)
-  P.best = ovr
-  const add = (t, v, hi) =>
-    $('kLog').insertAdjacentHTML(
-      'beforeend',
-      `<li class="${hi ? 'hi' : ''}"><span>${C.age}歳　${t}</span><b>${v ?? ''}</b></li>`,
-    )
-  const proEntry = o => (o >= RULES.proLine ? (RULES.league.find(l => o >= l[1]) || ['J3'])[0] : null)
-  const toPro = (lg, how) => {
-    Object.assign(C, {
+// ================= 卒業してから =================
+// 大学・社会人に進んだら、そこでもスロットが続く（オーナー：大学ならプロを目指す、社会人ならそこで続ける）。プロになったら1年ずつ自動で流れる
+// 進める先と線は、ゲームのOBと同じ（プロの線・大学の線・社会人リーグの線・代表の線）
+const proEntry = o => (o >= RULES.proLine ? (RULES.league.find(l => o >= l[1]) || ['J3'])[0] : null)
+// 代表：その年の年齢と総合で（ゲームの代表の線）
+function natPick(age) {
+  const ovr = ovrOf(P.vals)
+  for (const [n, v] of RULES.nat)
+    if ((n === 'フル' || age <= +n.slice(1)) && ovr >= v) {
+      const key = n === 'フル' ? 'A代表' : `${n}代表`
+      P.nat[key] = (P.nat[key] || 0) + 1
+      return key
+    }
+  return null
+}
+// 進路の分かれ道（高校を出たとき・大学を出たとき・社会人でプロから声がかかったとき）
+async function gradFork(C, when, { univ = false, stay = null } = {}) {
+  const ovr = ovrOf(P.vals),
+    lg = proEntry(ovr),
+    opts = []
+  if (lg) {
+    const top = P.youth && C.age === 18,
+      team = top ? P.hsName.replace(/ユース$/, '') : gx(`SL.club('${lg}')`)
+    opts.push({
       k: 'pro',
       lg,
-      pro: true,
-      team: how === 'top' ? P.hsName.replace(/ユース$/, '') : gx(`SL.club('${lg}')`),
+      team,
+      name: team,
+      img: 'champ',
+      tag: top ? 'トップ昇格' : 'オファー',
+      kv: [
+        ['リーグ', lg],
+        ['', 'プロの世界へ'],
+      ],
     })
-    if (lg === 'J1') C.j1 = true
-    add(`${how === 'top' ? 'トップチームに昇格' : 'プロ入り'}　${lg} ${C.team}`, ovr, true)
   }
-  const toWork = () => {
-    C.wl = RULES.work.findIndex(l => ovr >= l[1])
-    Object.assign(C, { k: 'work', team: RULES.work[C.wl][0] })
-    add(C.team, ovr)
+  if (stay) opts.push(stay)
+  if (univ)
+    for (const u of RULES.univ.filter(u => ovr >= u[1]).slice(0, 2))
+      opts.push({
+        k: 'univ',
+        u,
+        name: u[0],
+        img: 'school',
+        tag: '推薦',
+        kv: [
+          ['リーグ', u[2]],
+          ['', 'プロを目指す'],
+        ],
+      })
+  if (!stay) {
+    const wl = RULES.work.findIndex(l => ovr >= l[1]),
+      w = RULES.work[wl]
+    opts.push({
+      k: 'work',
+      wl,
+      name: wl === 0 ? `JFL ${gx(`SL.club('JFL')`)}` : w[0],
+      img: 'field',
+      kv: [
+        ['リーグ', w[0]],
+        ['', '働きながら続ける'],
+      ],
+    })
   }
-  const natCheck = () => {
-    for (const [n, v] of RULES.nat)
-      if ((n === 'フル' || C.age <= +n.slice(1)) && ovr >= v) {
-        const key = n === 'フル' ? 'A代表' : `${n}代表`
-        P.nat[key] = (P.nat[key] || 0) + 1
-        add(`${key}に選ばれた！`, '★', true)
-        return
+  opts.push({ k: 'quit', name: '就職してサッカーをやめる', img: 'home', kv: [['', 'ここでサッカーを終える']] })
+  return fork(when, `総合 ${ovr}`, lg ? 'プロから声がかかった' : 'これからどうする？', opts)
+}
+// 大学・社会人の年ごとのスロット
+function phase(labels, m, rush, roleFn) {
+  P.ph = { labels, i: 0, lamps: [], m, rush, role: roleFn }
+}
+async function phaseYear(C) {
+  C.age++
+  await yearSpin()
+  P.best = Math.max(P.best, ovrOf(P.vals))
+  const n = natPick(C.age)
+  if (n) await toast(`${n}に選ばれた！`)
+}
+async function univPhase(C, u) {
+  Object.assign(P, { team: u[0], env: 1, stage: 'univ' })
+  const line = u[1]
+  // 大学の伸び：ゲームの大学の部員と同じくらい（1年で総合+2ほど）
+  phase(['大学1年', '大学2年', '大学3年', '大学4年'], 0.72, 0.06, () => {
+    const o = ovrOf(P.vals)
+    return o >= line + 4 ? 'reg' : o >= line ? 'bench' : 'out'
+  })
+  P.role = P.ph.role()
+  show('vSlot')
+  drawReels(false)
+  for (let i = 0; i < 4; i++) {
+    await phaseYear(C)
+    if (i === 3) await univCup(C, ovrOf(P.vals))
+  }
+  C.years.univ = 4
+  C.univ = u[0]
+  P.ph = null
+}
+async function workPhase(C, wl, name) {
+  Object.assign(P, { team: name, env: 1, stage: 'work' })
+  const n = Math.max(2, 24 - C.age)
+  // 社会人の伸び：JFL・地域リーグは22歳まで少し伸びる（ゲームの社会人と同じくらい）
+  phase(
+    [...Array(n).keys()].map(i => `社会人${i + 1}年目`),
+    wl <= 2 ? 0.55 : 0.4,
+    0.04,
+    () => 'reg',
+  )
+  P.role = 'reg'
+  show('vSlot')
+  drawReels(false)
+  for (let i = 0; i < n; i++) {
+    await phaseYear(C)
+    C.years.work = (C.years.work || 0) + 1
+    if (proEntry(ovrOf(P.vals)) && C.age <= 24) {
+      const o = await gradFork(C, `社会人${i + 1}年目`, {
+        stay: { k: 'stay', name: `${name}に残る`, img: 'campfield', kv: [['', '今のチームで続ける']] },
+      })
+      if (o.k === 'pro') {
+        P.ph = null
+        return o
       }
+      if (o.k === 'quit') {
+        P.ph = null
+        return o
+      }
+      show('vSlot')
+    }
   }
-  const lg = proEntry(ovr)
-  $('kTitle').textContent = lg ? 'プロの世界へ' : 'その先へ'
-  if (lg) toPro(lg, P.youth ? 'top' : 'hs')
-  else if (R() < RULES.univGo) {
-    const ok = RULES.univ.filter(u => ovr >= u[1])
-    if (ok.length) {
-      const u = pick(ok.slice(0, 2))
-      Object.assign(C, { k: 'univ', team: u[0], uy: 1 })
-      add(`${u[0]}（${u[2]}）`, ovr)
-    } else toWork()
-  } else toWork()
-  natCheck()
-  const grow = () => {
-    const a = C.age,
-      base = a <= 20 ? 0.75 : a <= 23 ? 0.5 : a <= 27 ? 0.25 : a <= 30 ? 0 : -1,
-      bonus =
-        C.k === 'pro' || C.k === 'abroad'
-          ? 0.25
-          : C.k === 'work' && C.wl <= 2 && a <= 22
-            ? RULES.workUp - base
-            : C.k === 'work'
-              ? -0.5
-              : C.k === 'univ' && a <= 22
-                ? RULES.univUp - base
-                : 0,
-      gt = a <= 27 ? [-0.25, 0, 0.25][P.gtype] : 0
-    ovr = clamp(ovr + Math.floor(base + bonus + gt + (R() - 0.5) + R()), 30, 99)
-    P.best = Math.max(P.best, ovr)
-  }
-  const step = () => {
+  P.ph = null
+  return { k: 'workEnd', wl, name }
+}
+// 1年ずつ自動で流れる画面（プロ・社会人のその後）
+function logInit(when, ttl) {
+  show('vCareer')
+  $('kLog').innerHTML = ''
+  $('kWhen').textContent = when
+  $('kTitle').textContent = ttl
+  $('kSub').textContent = ''
+  $('btnCareer').hidden = true
+}
+const logAdd = (C, t, v, hi) => {
+  $('kLog').insertAdjacentHTML(
+    'beforeend',
+    `<li class="${hi ? 'hi' : ''}"><span>${C.age}歳　${t}</span><b>${v ?? ''}</b></li>`,
+  )
+  $('kLog').lastElementChild.scrollIntoView({ block: 'end' })
+}
+// 卒業したあとの伸び（ゲームのOBと同じ式）
+function obGrowP(C, k, wl) {
+  const a = C.age,
+    base = a <= 20 ? 0.75 : a <= 23 ? 0.5 : a <= 27 ? 0.25 : a <= 30 ? 0 : -1,
+    bonus = k === 'pro' || k === 'abroad' ? 0.25 : k === 'work' ? (wl <= 2 && a <= 22 ? RULES.workUp - base : -0.5) : 0,
+    gt = a <= 27 ? [-0.25, 0, 0.25][P.gtype] : 0,
+    d = Math.floor(base + bonus + gt + (R() - 0.5) + R())
+  // 6つの数値を同じだけ動かす（総合がその分動く）
+  P.vals = P.vals.map(v => clamp(v + d, 20, 99))
+  P.best = Math.max(P.best, ovrOf(P.vals))
+}
+async function proPhase(C, r) {
+  logInit('プロの世界', `${r.lg} ${r.team}`)
+  Object.assign(C, { k: 'pro', lg: r.lg, team: r.team, pro: true })
+  if (r.lg === 'J1') C.j1 = true
+  logAdd(C, `${r.tag === 'トップ昇格' ? 'トップチームに昇格' : 'プロ入り'}　${r.lg} ${r.team}`, ovrOf(P.vals), true)
+  const retire = rnd(0, 4)
+  SKIP = false
+  while (true) {
+    await nap(320)
     C.age++
-    grow()
-    if (C.k === 'univ') {
-      C.uy++
-      if (C.uy > 4) {
-        const l = proEntry(ovr)
-        if (l) toPro(l, 'univ')
-        else if (R() < 0.5) toWork()
-        else {
-          C.end = true
-          C.endAge = C.age
-          C.univEnd = true
-          add('大学を卒業。サッカーは大学まで', ovr)
-          return
-        }
-      } else add(`${C.team} ${C.uy}年`, ovr)
-    } else if (C.k === 'pro') {
+    obGrowP(C, C.k)
+    const ovr = ovrOf(P.vals)
+    if (C.k === 'pro') {
       const ab = RULES.abroad.find(l => ovr >= l[1]),
         stay = RULES.league.find(l => l[0] === C.lg),
         up = RULES.league.find(l => ovr >= l[1])
       if (ab && C.age <= 30) {
         Object.assign(C, { k: 'abroad', abroad: true, team: `${pick(ab[3])}・${ab[0]}` })
-        add(`海外移籍　${C.team}`, ovr, true)
+        logAdd(C, `海外移籍　${C.team}`, ovr, true)
       } else if (up && RULES.league.indexOf(up) < RULES.league.indexOf(stay)) {
         Object.assign(C, { lg: up[0], team: gx(`SL.club('${up[0]}')`) })
         if (up[0] === 'J1') C.j1 = true
-        add(`${up[0]}へ移籍　${C.team}`, ovr, true)
+        logAdd(C, `${up[0]}へ移籍　${C.team}`, ovr, true)
       } else if (ovr < stay[2]) {
         const dn = RULES.league[RULES.league.indexOf(stay) + 1]
         if (dn && ovr >= dn[2]) {
           Object.assign(C, { lg: dn[0], team: gx(`SL.club('${dn[0]}')`) })
-          add(`${dn[0]}へ移籍　${C.team}`, ovr)
-        } else toWork()
-      } else add(`${C.lg} ${C.team}`, ovr)
+          logAdd(C, `${dn[0]}へ移籍　${C.team}`, ovr)
+        } else {
+          logAdd(C, `契約が切れた　JFLへ`, ovr)
+          Object.assign(C, { k: 'jfl', team: `JFL ${gx(`SL.club('JFL')`)}` })
+        }
+      } else logAdd(C, `${C.lg} ${C.team}`, ovr)
     } else if (C.k === 'abroad') {
       if (!RULES.abroad.find(l => ovr >= l[2])) {
         Object.assign(C, { k: 'pro', lg: 'J1', team: gx(`SL.club('J1')`) })
-        add(`日本に戻る　J1 ${C.team}`, ovr)
-      } else add(C.team, ovr)
-    } else if (C.k === 'work') {
-      const l = C.age <= 22 ? proEntry(ovr) : null
-      if (l) toPro(l, 'work')
-      else add(C.team, ovr)
-    }
-    const yk = C.k === 'pro' ? C.lg : C.k
-    if (yk) C.years[yk] = (C.years[yk] || 0) + 1
-    natCheck()
-    // 引退：人それぞれ（プロは総合が高いほど長く、社会人はレベルが高いほど長い・30歳で一斉に辞めない）
-    if (C.retire == null) C.retire = rnd(0, 4)
-    const lastAge =
-      C.k === 'pro' || C.k === 'abroad'
-        ? clamp(31 + Math.floor((ovr - 82) / 3), 31, 38) + C.retire
-        : C.k === 'work'
-          ? [33, 31, 29, 27, 26, 25][C.wl ?? 5] + C.retire
-          : 99
-    if (C.age >= lastAge || C.age >= 40) {
-      C.end = true
-      C.endAge = C.age
-      add(`${C.k === 'work' ? C.team + 'で' : ''}現役を引退`, ovr)
-    }
+        logAdd(C, `日本に戻る　J1 ${C.team}`, ovr)
+      } else logAdd(C, C.team, ovr)
+    } else logAdd(C, C.team, ovr)
+    const yk = C.k === 'pro' ? C.lg : C.k === 'abroad' ? 'abroad' : 'JFL'
+    C.years[yk] = (C.years[yk] || 0) + 1
+    const n = natPick(C.age)
+    if (n) logAdd(C, `${n}に選ばれた！`, '★', true)
+    // 引退：総合が高いほど長く（31〜38歳＋人それぞれ）
+    const last = (C.k === 'jfl' ? 31 : clamp(31 + Math.floor((ovr - 82) / 3), 31, 38)) + retire
+    if (C.age >= last || C.age >= 40) break
   }
-  // 1年ずつ自動で流れる（押すと最後まで）。終わったらそのまま結果へ
-  const btn = $('btnCareer')
-  btn.hidden = true
+  C.endAge = C.age
+  logAdd(C, '現役を引退', ovrOf(P.vals), true)
+  $('kTitle').textContent = '現役を引退'
+}
+// 社会人のその後：遊びで続けて、人それぞれの年で引退（自動）
+async function workAfter(C, wl, name) {
+  logInit('社会人', name)
+  const last = [33, 31, 29, 27, 26, 25][wl] + rnd(0, 4)
   SKIP = false
-  while (!C.end) {
-    await nap(300)
-    step()
-    if (C.k === 'univ' && C.uy === 4 && !C.cup) {
-      C.cup = true
-      await univCup(C, ovr)
-      show('vCareer')
-    }
-    if ($('kLog').lastElementChild) $('kLog').lastElementChild.scrollIntoView({ block: 'end' })
+  while (C.age < last) {
+    await nap(260)
+    C.age++
+    obGrowP(C, 'work', wl)
+    C.years.work = (C.years.work || 0) + 1
+    logAdd(C, name, ovrOf(P.vals))
   }
-  P.final = ovr
-  $('kTitle').textContent = 'ここでサッカーを終えた'
+  C.endAge = C.age
+  logAdd(C, '現役を引退', ovrOf(P.vals), true)
+  $('kTitle').textContent = '現役を引退'
+}
+async function career() {
+  const C = { age: 18, years: {}, pro: false, j1: false, abroad: false }
+  P.car = C
+  P.best = ovrOf(P.vals)
+  let r = await gradFork(C, '高校卒業', { univ: true })
+  if (r.k === 'univ') {
+    await univPhase(C, r.u)
+    r = await gradFork(C, '大学卒業')
+  }
+  if (r.k === 'work') r = await workPhase(C, r.wl, r.name)
+  if (r.k === 'pro') await proPhase(C, r)
+  else if (r.k === 'workEnd') await workAfter(C, r.wl, r.name)
+  else {
+    // やめる
+    C.endAge = C.age
+    C.quit = true
+    logInit(C.age === 18 ? '高校卒業' : C.univ ? '大学卒業' : '社会人', 'ここでサッカーを終えた')
+    logAdd(C, '就職してサッカーをやめた', ovrOf(P.vals))
+  }
+  P.final = ovrOf(P.vals)
   await waitBtn($('btnCareer'), '結果を見る')
+}
+async function toast(line) {
+  const el = $('cut')
+  el.className = 'cut c5'
+  el.innerHTML = `<img src="a/m_big.webp" alt=""><b>${line}</b>`
+  el.hidden = false
+  SKIP = false
+  await nap(1200)
+  el.hidden = true
 }
 
 // ================= 結果のカード =================
@@ -1112,8 +1225,13 @@ function endCard() {
   const nat = Object.entries(P.nat)
     .map(([k, v]) => `${k}${v}回`)
     .join('・')
-  $('after').textContent =
-    `その後　${c.pro ? yrs.join('・') || 'プロ' : c.univEnd ? '大学まで' : `${(c.years || {}).univ ? '大学のあと' : ''}社会人`}でプレーし、${c.endAge}歳で引退${nat ? `　${nat}` : ''}　最高総合 ${P.best}`
+  $('after').textContent = `その後　${
+    c.pro
+      ? `${yrs.join('・') || 'プロ'}、${c.endAge}歳で引退`
+      : c.quit
+        ? `${c.univ ? `${c.univ}を卒業して` : (c.years || {}).work ? '社会人でプレーしたあと' : '高校を卒業して'}就職。サッカーは${c.endAge}歳まで`
+        : `${c.univ ? `${c.univ}のあと、` : ''}社会人で${c.endAge}歳までプレー`
+  }${nat ? `　${nat}` : ''}　最高総合 ${P.best}`
   const txt = `【サッカー人生スロット】${P.name}（${P.pos}）は「${ttl}」。高3で同学年${fmt(COHORT.length)}人中${fmt(rk)}位、最高総合${P.best}。#青春イレブン`
   $('btnShare').href =
     `https://x.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(location.origin + location.pathname)}`
