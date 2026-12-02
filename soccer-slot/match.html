@@ -164,6 +164,12 @@ body.rot #skip {
 #side .se.lo i {
   background: #ff5a4f;
 }
+
+/* 縦で映す（Webのスロット）：速さのボタンはスコアの板の下 */
+body.tall #spd {
+  top: 64px;
+  right: max(8px, env(safe-area-inset-right));
+}
 </style>
 <canvas id="cv"></canvas>
 <button id="menu" aria-label="メニュー"></button>
@@ -6843,8 +6849,9 @@ function timeScale() {
 }
 // ================= カメラ（横・斜め上から） =================
 // ピッチの縦（y：0〜105）を画面の左右に、横（x：0〜68）を奥行きにとる。少し回して、上から斜めに見下ろす
-const ROT = 0.3,
-  TILT = 0.6,
+const ROT0 = 0.3
+let ROT = ROT0
+const TILT = 0.6,
   HZ = 0.9 // 回転・見下ろしのつぶれ・高さの見え方
 const ZOOMS = [30, 42, 58, 0]
 let zi = 1,
@@ -6895,6 +6902,7 @@ function camStep(dt) {
     }
     if (G.bs === 'fly' && G.fly.kind === 'shot') w *= 0.9
   }
+  if (TALL && zi !== 3) w *= 0.55 // 縦で映すとき（Webのスロット）：画面の幅が狭いので寄る（選手の大きさを横と同じくらいに）
   const k = Math.min(1, dt * 2.2)
   c.x += (fx - c.x) * k
   c.y += (fy - c.y) * k
@@ -7807,14 +7815,18 @@ let VW = 640,
   VH = 360,
   PW = 0,
   PH = 0,
-  ROTATED = false
+  ROTATED = false,
+  TALL = false
 // 画面の大きさ。開いた直前は0のことがあるので、毎コマ確かめ直す。縦持ちなら90度回して横長に描く（スマホを横に倒して見る）
 function fit() {
   const dpr = window.devicePixelRatio || 1,
     de = document.documentElement
   PW = innerWidth || de.clientWidth || 640
   PH = innerHeight || de.clientHeight || 360
-  ROTATED = PH > PW
+  // Webのスロット（setup.tall）：縦持ちのまま、ピッチを縦にして映す（回さない）
+  TALL = PH > PW && !!(typeof SETUP !== 'undefined' && SETUP && SETUP.tall)
+  ROTATED = PH > PW && !TALL
+  ROT = TALL ? ROT0 + Math.PI / 2 : ROT0
   VW = ROTATED ? PH : PW
   VH = ROTATED ? PW : PH
   cv.style.width = PW + 'px'
@@ -7824,6 +7836,7 @@ function fit() {
   if (ROTATED) cx.setTransform(0, dpr, -dpr, 0, PW * dpr, 0)
   else cx.setTransform(dpr, 0, 0, dpr, 0, 0)
   document.body.classList.toggle('rot', ROTATED)
+  document.body.classList.toggle('tall', TALL)
 }
 function fitCheck() {
   const de = document.documentElement,
@@ -7958,6 +7971,18 @@ function draw0() {
     cx.closePath()
     cx.stroke()
     cx.fill()
+    // 名前の札（金）：どこにいるかすぐ分かるように
+    const nm = name(mk)
+    cx.font = `800 ${Math.round(clamp(PJ.S * 0.6, 10, 14))}px DotGothic16, system-ui`
+    cx.textAlign = 'center'
+    cx.textBaseline = 'middle'
+    const tw = cx.measureText(nm).width + 12,
+      ty = y - s - 11
+    cx.fillStyle = '#ffd84a'
+    cx.fillRect(q.X - tw / 2, ty - 9, tw, 18)
+    cx.strokeRect(q.X - tw / 2, ty - 9, tw, 18)
+    cx.fillStyle = '#3a2400'
+    cx.fillText(nm, q.X, ty + 1)
   }
   // ボールを持っている選手の名札
   const o = ballOwner()
@@ -8949,7 +8974,8 @@ function topButtons() {
   const rp = !!RP || (!!G.so && !G.so.done), // PK戦の間もスキップ（≡の代わり）。観る試合も同じ（試合ごとのスキップは ≡ の中）
     live = !!SETUP && !G.intro && (!G.over || !!RP) // 速さはリプレイ・ハイライトの間も変えられる
   if ($('skip').hidden === rp) $('skip').hidden = !rp
-  if ($('menu').hidden !== rp) $('menu').hidden = rp
+  const noMenu = rp || !!(SETUP && SETUP.slot) // Webのスロットは ≡ を出さない
+  if ($('menu').hidden !== noMenu) $('menu').hidden = noMenu
   if ($('spd').hidden === live) $('spd').hidden = !live
   const s = '×' + speed
   if ($('spd').textContent !== s) $('spd').textContent = s
@@ -9475,6 +9501,7 @@ if (window.parent !== window) {
     const m = e.data
     if (!m || m.type !== 'setup') return
     SETUP = m
+    if (m.tall) fit() // 縦で映す（Webのスロット）
     CROWD_K = m.crowd ?? 1
     if (crowdG) crowdG.gain.value = SOUND ? CROWD_K : 0
     KNOCKOUT = !!m.ko

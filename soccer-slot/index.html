@@ -108,6 +108,10 @@
     </div>
     <!-- ゲームの世界（見えない） -->
     <iframe id="world" src="game.html" title="world" aria-hidden="true"></iframe>
+    <script>
+      // iOS は連打（ダブルタップ）でズームするので止める
+      document.addEventListener('dblclick', e => e.preventDefault(), { passive: false })
+    </script>
     <script src="slot.js"></script>
   </body>
 </html>

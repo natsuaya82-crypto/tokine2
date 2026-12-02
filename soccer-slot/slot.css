@@ -25,6 +25,14 @@ body {
     sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
+  touch-action: manipulation; /* 連打でズームしない */
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+select {
+  -webkit-user-select: auto;
+  user-select: auto;
 }
 #bg {
   position: fixed;

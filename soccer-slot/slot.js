@@ -10,6 +10,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const tap = el => new Promise(r => el.addEventListener('click', r, { once: true }))
 const fmt = n => Math.round(n).toLocaleString('ja-JP')
+// 連打・早送り（オーナー：スピード重視・いちいち止まらない）：演出の待ちは、画面を押すとすぐ終わる
+let SKIP = false
+addEventListener('pointerdown', () => (SKIP = true), true)
+const nap = ms =>
+  new Promise(r => {
+    const t0 = performance.now(),
+      tick = () => (SKIP || performance.now() - t0 >= ms ? r() : requestAnimationFrame(tick))
+    requestAnimationFrame(tick)
+  })
 function show(id) {
   for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== id
   scrollTo(0, 0)
@@ -133,7 +142,7 @@ SL.watch = (ka, kb, mark, label) => {
     m = { name: O.name, team: O, style: O.style, home: A.name, label },
     tac = st => ({ dir: 0, mind: 1, line: 0, press: 0, trap: 0, ...(OPP_TAC[st] || {}) })
   return JSON.parse(JSON.stringify({
-    type: 'setup', watch: true, mark, crowd: 1, venue: '', dirt: false, presented: PRESENTED_BY, ads: ADS,
+    type: 'setup', watch: true, mark, slot: true, tall: true, crowd: 1, venue: '', dirt: false, presented: PRESENTED_BY, ads: ADS,
     tac: [tac(A.style), tac(O.style)],
     homeXI: oppCapt(hx.xi.map(oppQ), hx.xi), homeBench: hx.bench.map(oppQ), homeFixed: !!sa.fix,
     awayXI: oppCapt(ox.xi.map(oppQ), ox.xi), awayBench: ox.bench.map(oppQ), awayFixed: !!so.fix,
@@ -162,7 +171,22 @@ function bootWorld() {
     COHORT = gx('SL.cohort()')
     $('cohortTop').textContent = fmt(COHORT.length)
     $('boot').hidden = true
+    // 前に入れた名前・都道府県・ポジション
+    let me = null
+    try {
+      me = JSON.parse(localStorage.getItem('slotMe') || 'null')
+    } catch (e) {}
+    if (me) {
+      $('inName').value = me.name || ''
+      if (me.pref) $('inPref').value = me.pref
+      if (me.pos) $('inPos').querySelector(`[data-p="${me.pos}"]`).click()
+    }
     check()
+    // もう1回：そのまま次の人生を始める
+    if (sessionStorage.getItem('slotQuick')) {
+      sessionStorage.removeItem('slotQuick')
+      $('btnStart').click()
+    }
   }
   const d = fr.contentDocument
   if (d && d.readyState === 'complete' && fr.contentWindow.location.href !== 'about:blank') ready()
@@ -207,8 +231,10 @@ const BASE = [10, 42, 28, 13, 5, 1.7, 0.3],
   LO = [0, 1, 3, 5, 7, 10, 15],
   HI = [0, 2, 4, 6, 9, 13, 20]
 const TAL_P = [0.25, 0.3, 0.25, 0.13, 0.05, 0.02],
-  TAL_M = [0.8, 0.91, 1.0, 1.1, 1.22, 1.36]
-const STAGE = [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1.15, 1.15, 1.15, 1.05, 1.05, 1.05]
+  TAL_M = [0.51, 0.75, 1.0, 1.33, 1.82, 2.52]
+// 素質の差と伸びは、中3を終えたときの総合がゲームの高校1年生（全国1万5千人）と同じ散らばりになるように合わせた
+// （ゲーム：下から10%で19・真ん中37・上位10%で57・上位1%で74 ／ スロット：24・34・53・79）
+const STAGE = [0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 1.38, 1.38, 1.38, 1.26, 1.26, 1.26]
 const TYPES = ['早熟', '普通', '晩成'],
   TYPE_P = [0.25, 0.5, 0.25]
 const RUSH_IN = [
@@ -362,6 +388,9 @@ $('inPos').onclick = e => {
 }
 $('btnStart').onclick = () => {
   const pref = $('inPref').value
+  try {
+    localStorage.setItem('slotMe', JSON.stringify({ name: $('inName').value, pref, pos: posSel }))
+  } catch (e) {}
   initWorld(pref)
   RULES = gx('SL.rules()')
   P = newLife($('inName').value, pref, posSel)
@@ -393,19 +422,21 @@ function drawHead(y = P.y) {
   $('fRk').textContent = P.y ? fmt(rankNow()) : '—'
 }
 async function yearSpin() {
-  show('vSlot')
-  drawHead()
-  drawReels(false)
   const panel = $('panel'),
     btn = $('btnSpin')
-  panel.className = 'panel'
-  $('pTtl').className = 'pttl' + (P.rush ? ' rush' : '')
-  $('pTtl').textContent = P.rush ? '成長期RUSH 継続中' : 'タップして1年を回す'
-  $('fUp').textContent = ''
+  if ($('vSlot').hidden) {
+    show('vSlot')
+    drawReels(false)
+    panel.className = 'panel'
+    $('pTtl').className = 'pttl' + (P.rush ? ' rush' : '')
+    $('pTtl').textContent = 'タップして1年を回す'
+    $('fUp').textContent = ''
+  }
+  drawHead()
   btn.querySelector('span').textContent = '回す'
   btn.disabled = false
   await Promise.race([tap(btn), tap(panel)])
-  btn.disabled = true
+  SKIP = false
   const before = ovrOf(P.vals),
     o = rollYear(P)
   // 予告：大きい当たりの年は、パネルが光る（外れることもある）
@@ -421,8 +452,8 @@ async function yearSpin() {
           ? '成長期RUSH 終了'
           : `${YEARS[P.y]}の成長`
   drawReels(true)
-  if (yk) panel.className = 'panel y' + yk
-  await wait(700)
+  panel.className = 'panel' + (yk ? ' y' + yk : '')
+  await nap(yk ? 500 : 300)
   // 小さい順に止める（大きい当たりは最後まで回る）
   const order = [0, 1, 2, 3, 4, 5].sort((a, b) => o.tiers[a] - o.tiers[b] || a - b)
   for (const i of order) {
@@ -430,7 +461,7 @@ async function yearSpin() {
     w.className = `win t${o.tiers[i]} pop`
     w.innerHTML = `<span>+${o.gains[i]}</span>`
     P.vals[i] += o.gains[i]
-    await wait(o.tiers[i] >= 5 ? 650 : o.tiers[i] >= 4 ? 420 : 230)
+    await nap(o.tiers[i] >= 5 ? 450 : o.tiers[i] >= 4 ? 260 : 90)
   }
   P.lamps[P.y] = o.best
   P.y++
@@ -442,9 +473,6 @@ async function yearSpin() {
     const g = gradeOf(P.vals[i])
     $('reels').children[i].querySelector('.gv').innerHTML = `<b style="color:${g[2]}">${g[1]}</b>${P.vals[i]}`
   }
-  btn.querySelector('span').textContent = '次へ'
-  btn.disabled = false
-  await Promise.race([tap(btn), tap(panel)])
 }
 
 // ================= 分かれ道 =================
@@ -621,7 +649,7 @@ async function kidCup() {
   let i = 0
   for (; i < rows.length; i++) {
     lis[i].className = 'now'
-    await wait(380)
+    await nap(220)
     const lv = i < 2 ? 0 : i < 6 ? 0.12 : 0.24,
       win = R() < clamp(tr - lv + 0.1, 0.05, 0.95),
       a = rnd(1, 4),
@@ -634,10 +662,8 @@ async function kidCup() {
     res = i >= rows.length ? '全国優勝' : r[1] === '決勝' ? `${r[0]} 準優勝` : `${r[0]} ${r[1]}敗退`
   $('cRes').innerHTML = `<b>${res}</b><small>${ROLE[P.role]}</small>`
   P.hist.push([P.y === 6 ? '小6' : '中3', res, ROLE[P.role]])
-  $('btnCup').textContent = '次へ'
-  $('btnCup').hidden = false
-  await new Promise(r => ($('btnCup').onclick = r))
-  $('btnCup').hidden = true
+  SKIP = false
+  await nap(1300)
 }
 // 高校の選手権：ゲームの世界の組み合わせ（県予選 → 全国の47代表）。うちの試合は「見る」も選べる（基本は見ない・オーナー）
 async function senshuken() {
@@ -657,8 +683,10 @@ async function senshuken() {
   $('ladder').innerHTML = rows
     .map(r => `<li><span>${r[0]} ${r[1]}<small class="op"></small></span><span class="sc"></span><span></span></li>`)
     .join('')
-  const lis = $('ladder').children
+  const lis = $('ladder').children,
+    mine = [] // うちの試合（あとから「見る」）
   let row = 0
+  SKIP = false
   const run = async keys => {
     let g = keys
     while (g.length > 1) {
@@ -679,23 +707,11 @@ async function senshuken() {
         li.className = 'now'
         li.querySelector('.op').textContent =
           `vs ${gx(`SL.name('${opp}')`)}（${gx(`SL.pref('${opp}')`)}・強さ ${gx(`SL.str('${opp}')`)}）`
-        li.children[2].innerHTML = '<button>見る</button>'
         li.scrollIntoView({ block: 'center' })
-        $('btnCup').textContent = '結果だけ'
-        $('btnCup').hidden = false
-        const watch = await new Promise(r => {
-          li.children[2].firstChild.onclick = () => r(true)
-          $('btnCup').onclick = () => r(false)
-        })
-        $('btnCup').hidden = true
-        li.children[2].innerHTML = ''
-        let res
-        if (watch) res = await watchMatch(opp, rows[row - 1].join(' '))
-        else {
-          res = gx(`SL.ko('${P.hs}', '${opp}')`)
-          res.me = myGoals(res.sc[0])
-          await wait(250)
-        }
+        await nap(160)
+        const res = gx(`SL.ko('${P.hs}', '${opp}')`)
+        res.me = myGoals(res.sc[0])
+        mine.push({ li, opp, ttl: rows[row - 1].join(' ') })
         P.goals += res.me.g
         li.className = res.win === 0 ? 'w' : 'l'
         li.children[1].textContent = `${res.sc[0]}-${res.sc[1]}${res.pk ? ' PK' : ''}${res.me.g ? `　${res.me.g}G` : ''}`
@@ -718,6 +734,11 @@ async function senshuken() {
   $('cRes').innerHTML =
     `<b>${res === '全国優勝' ? '日本一！' : res}</b><small>${ROLE[P.role]}${P.num ? `・背番号${P.num}` : ''}</small>`
   P.hist.push([`高${gy}`, `選手権 ${res}`, ROLE[P.role]])
+  // 試合ごとに「見る」（試合のエンジンで、その組み合わせの試合を見る）
+  for (const m of mine) {
+    m.li.children[2].innerHTML = '<button>見る</button>'
+    m.li.children[2].firstChild.onclick = () => watchMatch(m.opp, m.ttl)
+  }
   $('btnCup').textContent = '次へ'
   $('btnCup').hidden = false
   await new Promise(r => ($('btnCup').onclick = r))
@@ -733,10 +754,8 @@ async function youthYear() {
   $('ladder').innerHTML = ''
   $('cRes').innerHTML = `<b>${L.rank}位</b><small>${L.n}チーム中</small>`
   P.hist.push([`高${P.y - 9}`, `${L.name} ${L.rank}位`, ROLE[P.role]])
-  $('btnCup').textContent = '次へ'
-  $('btnCup').hidden = false
-  await new Promise(r => ($('btnCup').onclick = r))
-  $('btnCup').hidden = true
+  SKIP = false
+  await nap(1300)
 }
 function myGoals(teamGoals) {
   if (P.role !== 'xi') return { g: 0 }
@@ -762,7 +781,8 @@ async function lastWinter() {
   $('nNum').textContent = P.num || '—'
   $('nRole').textContent = ROLE[P.role]
   document.querySelector('.num').className = 'num' + (P.num && P.num <= 11 ? ' big' : '')
-  await tap($('btnNum'))
+  SKIP = false
+  await nap(1400)
 }
 
 // ================= 試合を見る（ゲームの試合のエンジン・自分に▼） =================
@@ -930,20 +950,19 @@ async function career() {
       add('現役を引退', ovr)
     }
   }
-  // 1年ずつ自動で流れる（スキップで最後まで）
+  // 1年ずつ自動で流れる（押すと最後まで）。終わったらそのまま結果へ
   const btn = $('btnCareer')
-  btn.textContent = 'スキップ'
-  let fast = false
-  btn.onclick = () => (fast = true)
+  btn.hidden = true
+  SKIP = false
   while (!C.end) {
-    await wait(fast ? 0 : 650)
+    await nap(300)
     step()
     if ($('kLog').lastElementChild) $('kLog').lastElementChild.scrollIntoView({ block: 'end' })
   }
   P.final = ovr
   $('kTitle').textContent = 'ここでサッカーを終えた'
-  btn.textContent = '結果を見る'
-  await new Promise(r => (btn.onclick = r))
+  SKIP = false
+  await nap(1200)
 }
 
 // ================= 結果のカード =================
@@ -1039,6 +1058,7 @@ $('btnSave').onclick = () => {
 }
 $('btnAgain').onclick = () => {
   localStorage.setItem('slotLives', lives() + 1)
+  sessionStorage.setItem('slotQuick', '1')
   location.reload()
 }
 
