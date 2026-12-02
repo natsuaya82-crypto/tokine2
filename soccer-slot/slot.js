@@ -136,7 +136,8 @@ SL.cohort = () => {
   return v.sort((a, b) => a - b)
 }
 SL.rules = () => ({
-  proLine: proLine(),
+  // プロの線：ゲームはその年の上から60人で決める。作ったばかりの世界はまだ年を重ねていないので、何年か進めた世界の線（87）を使う
+  proLine: G.proLine != null ? proLine() : 87,
   league: OB_LEAGUE,
   work: WORK_LV.map(l => [l[0](), l[1]]),
   nat: NAT_LV.map(l => [l[0], l[1]]),
@@ -244,7 +245,11 @@ const TAL_P = [0.25, 0.3, 0.25, 0.13, 0.05, 0.02],
   TAL_M = [0.51, 0.75, 1.0, 1.33, 1.82, 2.52]
 // 素質の差と伸びは、中3を終えたときの総合がゲームの高校1年生（全国1万5千人）と同じ散らばりになるように合わせた
 // （ゲーム：下から10%で19・真ん中37・上位10%で57・上位1%で74 ／ スロット：24・34・53・79）
-const STAGE = [0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 1.38, 1.38, 1.38, 1.26, 1.26, 1.26]
+const STAGE = [0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 1.38, 1.38, 1.38, 0.9, 0.9, 0.9]
+// 高校から先は素質の差を小さく、上の数値ほど伸びにくく（ゲームの高校3年生の散らばりと、プロになる割合に合わせる）
+// 高3の総合（4万回の目安）：真ん中41・上位10%で60・上位1%で82（ゲーム：43・63・81）。プロ（総合87）は高卒0.4%・大卒0.5%ほど
+const lateTal = t => Math.pow(TAL_M[t], 0.3),
+  lateDamp = v => (v >= 80 ? 0.25 : v >= 70 ? 0.5 : v >= 60 ? 0.75 : 1)
 const TYPES = ['早熟', '普通', '晩成'],
   TYPE_P = [0.25, 0.5, 0.25]
 const RUSH_IN = [
@@ -288,9 +293,15 @@ function rollYear(L) {
     L.rush = 1
     rush = 'in'
   }
-  const m = TAL_M[L.talent] * (L.ph ? L.ph.m : STAGE[Math.min(11, L.y)]) * L.env * (L.rush ? 1.6 : 1)
+  const late = !!L.ph || L.y >= 9,
+    m =
+      (late ? lateTal(L.talent) : TAL_M[L.talent]) *
+      (L.ph ? L.ph.m : STAGE[Math.min(11, L.y)]) *
+      L.env *
+      (L.rush ? 1.6 : 1)
   const tiers = L.vals.map((v, i) => {
-    const mm = m * (i === L.good ? 1.25 : i === L.bad ? 0.8 : 1) * (v >= 85 ? 0.6 : v >= 70 ? 0.8 : 1)
+    const mm =
+      m * (i === L.good ? 1.25 : i === L.bad ? 0.8 : 1) * (late ? lateDamp(v) : v >= 85 ? 0.6 : v >= 70 ? 0.8 : 1)
     return pickW(BASE.map((w, k) => w * Math.pow(mm, k)))
   })
   const gains = tiers.map((t, i) => Math.max(0, Math.min(99 - L.vals[i], rnd(LO[t], HI[t]))))
@@ -953,10 +964,12 @@ function watchMatch(opp, ttl, seed) {
 // 進める先と線は、ゲームのOBと同じ（プロの線・大学の線・社会人リーグの線・代表の線）
 const proEntry = o => (o >= RULES.proLine ? (RULES.league.find(l => o >= l[1]) || ['J3'])[0] : null)
 // 代表：その年の年齢と総合で（ゲームの代表の線）
-function natPick(age) {
+function natPick(age, C) {
   const ovr = ovrOf(P.vals)
+  if (age < 22) return null // 代表に選ばれるかは大学を終える年から（オーナー）
   for (const [n, v] of RULES.nat)
-    if ((n === 'フル' || age <= +n.slice(1)) && ovr >= v) {
+    if ((n === 'フル' ? C && (C.k === 'abroad' || (C.k === 'pro' && C.lg === 'J1')) : age <= +n.slice(1)) && ovr >= v) {
+      // A代表はJ1か海外でプレーしている選手だけ（オーナー：J3でA代表はない）
       const key = n === 'フル' ? 'A代表' : `${n}代表`
       P.nat[key] = (P.nat[key] || 0) + 1
       return key
@@ -1023,14 +1036,14 @@ async function phaseYear(C) {
   C.age++
   await yearSpin()
   P.best = Math.max(P.best, ovrOf(P.vals))
-  const n = natPick(C.age)
+  const n = natPick(C.age, C)
   if (n) await toast(`${n}に選ばれた！`)
 }
 async function univPhase(C, u) {
   Object.assign(P, { team: u[0], env: 1, stage: 'univ' })
   const line = u[1]
   // 大学の伸び：ゲームの大学の部員と同じくらい（1年で総合+2ほど）
-  phase(['大学1年', '大学2年', '大学3年', '大学4年'], 0.72, 0.06, () => {
+  phase(['大学1年', '大学2年', '大学3年', '大学4年'], 0.5, 0.06, () => {
     const o = ovrOf(P.vals)
     return o >= line + 4 ? 'reg' : o >= line ? 'bench' : 'out'
   })
@@ -1051,7 +1064,7 @@ async function workPhase(C, wl, name) {
   // 社会人の伸び：JFL・地域リーグは22歳まで少し伸びる（ゲームの社会人と同じくらい）
   phase(
     [...Array(n).keys()].map(i => `社会人${i + 1}年目`),
-    wl <= 2 ? 0.55 : 0.4,
+    wl <= 2 ? 0.45 : 0.35,
     0.04,
     () => 'reg',
   )
@@ -1147,7 +1160,7 @@ async function proPhase(C, r) {
     } else logAdd(C, C.team, ovr)
     const yk = C.k === 'pro' ? C.lg : C.k === 'abroad' ? 'abroad' : 'JFL'
     C.years[yk] = (C.years[yk] || 0) + 1
-    const n = natPick(C.age)
+    const n = natPick(C.age, C)
     if (n) logAdd(C, `${n}に選ばれた！`, '★', true)
     // 引退：総合が高いほど長く（31〜38歳＋人それぞれ）
     const last = (C.k === 'jfl' ? 31 : clamp(31 + Math.floor((ovr - 82) / 3), 31, 38)) + retire
