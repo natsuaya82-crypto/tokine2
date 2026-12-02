@@ -163,45 +163,191 @@ SL.watch = (ka, kb, mark, label) => {
   }))
 }
 `
-let COHORT = [] // 全国の高校3年生の総合（小さい順）
+// すぐ遊べるように、ゲームの世界から先に取っておいたもの：都道府県と、全国の高校3年生（ゲームの世界・11280人）の総合ごとの人数
+const PREFS = [
+  ['hokkaido', '北海道'],
+  ['aomori', '青森県'],
+  ['iwate', '岩手県'],
+  ['miyagi', '宮城県'],
+  ['akita', '秋田県'],
+  ['yamagata', '山形県'],
+  ['fukushima', '福島県'],
+  ['ibaraki', '茨城県'],
+  ['tochigi', '栃木県'],
+  ['gunma', '群馬県'],
+  ['saitama', '埼玉県'],
+  ['chiba', '千葉県'],
+  ['tokyo', '東京都'],
+  ['kanagawa', '神奈川県'],
+  ['yamanashi', '山梨県'],
+  ['niigata', '新潟県'],
+  ['toyama', '富山県'],
+  ['ishikawa', '石川県'],
+  ['fukui', '福井県'],
+  ['nagano', '長野県'],
+  ['shizuoka', '静岡県'],
+  ['aichi', '愛知県'],
+  ['gifu', '岐阜県'],
+  ['mie', '三重県'],
+  ['shiga', '滋賀県'],
+  ['kyoto', '京都府'],
+  ['osaka', '大阪府'],
+  ['hyogo', '兵庫県'],
+  ['nara', '奈良県'],
+  ['wakayama', '和歌山県'],
+  ['tottori', '鳥取県'],
+  ['shimane', '島根県'],
+  ['okayama', '岡山県'],
+  ['hiroshima', '広島県'],
+  ['yamaguchi', '山口県'],
+  ['tokushima', '徳島県'],
+  ['kagawa', '香川県'],
+  ['ehime', '愛媛県'],
+  ['kochi', '高知県'],
+  ['fukuoka', '福岡県'],
+  ['saga', '佐賀県'],
+  ['nagasaki', '長崎県'],
+  ['kumamoto', '熊本県'],
+  ['oita', '大分県'],
+  ['miyazaki', '宮崎県'],
+  ['kagoshima', '鹿児島県'],
+  ['okinawa', '沖縄県'],
+]
+const COHORT_HIST = {
+  12: 4,
+  13: 19,
+  14: 37,
+  15: 44,
+  16: 46,
+  17: 66,
+  18: 76,
+  19: 77,
+  20: 111,
+  21: 132,
+  22: 135,
+  23: 139,
+  24: 176,
+  25: 178,
+  26: 181,
+  27: 208,
+  28: 239,
+  29: 251,
+  30: 265,
+  31: 283,
+  32: 246,
+  33: 244,
+  34: 276,
+  35: 259,
+  36: 285,
+  37: 268,
+  38: 255,
+  39: 293,
+  40: 270,
+  41: 258,
+  42: 280,
+  43: 280,
+  44: 284,
+  45: 271,
+  46: 263,
+  47: 271,
+  48: 252,
+  49: 275,
+  50: 238,
+  51: 262,
+  52: 247,
+  53: 230,
+  54: 231,
+  55: 213,
+  56: 203,
+  57: 208,
+  58: 192,
+  59: 149,
+  60: 164,
+  61: 149,
+  62: 146,
+  63: 133,
+  64: 103,
+  65: 93,
+  66: 85,
+  67: 84,
+  68: 82,
+  69: 50,
+  70: 51,
+  71: 58,
+  72: 56,
+  73: 52,
+  74: 31,
+  75: 30,
+  76: 32,
+  77: 23,
+  78: 22,
+  79: 25,
+  80: 15,
+  81: 24,
+  82: 21,
+  83: 13,
+  84: 15,
+  85: 14,
+  86: 8,
+  87: 12,
+  88: 7,
+  89: 8,
+  90: 4,
+}
+const COHORT = Object.entries(COHORT_HIST)
+  .flatMap(([v, n]) => Array(n).fill(+v))
+  .sort((a, b) => a - b) // 全国の高校3年生の総合（小さい順）
+let WORLD_OK = null // 世界を読み終わったら解決する
+const worldReady = new Promise(r => (WORLD_OK = r))
 // ゲームの世界を作り直す（ゲームは localStorage を消すので、何回目の人生かは残す）
 function initWorld(pref) {
   const n = localStorage.getItem('slotLives')
   gx(`SL.init('${pref}')`)
   if (n) localStorage.setItem('slotLives', n)
 }
+// ゲームの世界は見えないところで裏で読む（タイトルはすぐ出して、すぐ遊べる。世界が要るのは中学に上がるとき）
 function bootWorld() {
   const fr = $('world')
   const ready = () => {
     W = fr.contentWindow
     W.eval(WORLD_CODE)
-    initWorld('tokyo')
-    for (const [id, n] of gx('SL.prefs()'))
-      $('inPref').insertAdjacentHTML('beforeend', `<option value="${id}">${n}</option>`)
-    $('inPref').value = 'tokyo'
-    COHORT = gx('SL.cohort()')
-    $('cohortTop').textContent = fmt(COHORT.length)
-    $('boot').hidden = true
-    // 前に入れた名前・都道府県・ポジション
-    let me = null
-    try {
-      me = JSON.parse(localStorage.getItem('slotMe') || 'null')
-    } catch (e) {}
-    if (me) {
-      $('inName').value = me.name || ''
-      if (me.pref) $('inPref').value = me.pref
-      if (me.pos) $('inPos').querySelector(`[data-p="${me.pos}"]`).click()
-    }
-    check()
-    // もう1回：そのまま次の人生を始める
-    if (sessionStorage.getItem('slotQuick')) {
-      sessionStorage.removeItem('slotQuick')
-      $('btnStart').click()
-    }
+    WORLD_OK()
   }
   const d = fr.contentDocument
   if (d && d.readyState === 'complete' && fr.contentWindow.location.href !== 'about:blank') ready()
   else fr.addEventListener('load', ready, { once: true })
+}
+// 世界の準備（まだなら待つ）：選んだ県で世界を作り直して、進路の線を読む
+let WORLD_PREF = null
+async function ensureWorld() {
+  await worldReady
+  if (WORLD_PREF === P.pref) return
+  WORLD_PREF = P.pref
+  initWorld(P.pref)
+  RULES = gx('SL.rules()')
+  P.face = gx(`SL.face(${js(P.name + R())})`)
+}
+function bootTitle() {
+  for (const [id, n] of PREFS) $('inPref').insertAdjacentHTML('beforeend', `<option value="${id}">${n}</option>`)
+  $('inPref').value = 'tokyo'
+  $('cohortTop').textContent = fmt(COHORT.length)
+  $('boot').hidden = true
+  // 前に入れた名前・都道府県・ポジション
+  let me = null
+  try {
+    me = JSON.parse(localStorage.getItem('slotMe') || 'null')
+  } catch (e) {}
+  if (me) {
+    $('inName').value = me.name || ''
+    if (me.pref) $('inPref').value = me.pref
+    if (me.pos) $('inPos').querySelector(`[data-p="${me.pos}"]`).click()
+  }
+  check()
+  // もう1回：そのまま次の人生を始める
+  if (sessionStorage.getItem('slotQuick')) {
+    sessionStorage.removeItem('slotQuick')
+    $('btnStart').click()
+  }
 }
 
 // ================= 1年ぶんの抽選（野球人生スロットと同じ決まり） =================
@@ -346,12 +492,13 @@ const rankNow = () =>
 // ================= 選手 =================
 let P = null,
   RULES = null
-const prefShort = id => gx(`SL.prefName('${id}')`).replace(/[都道府県]$/, '')
+const prefShort = id => (PREFS.find(x => x[0] === id) || ['', ''])[1].replace(/[都道府県]$/, '')
 function newLife(name, pref, pos) {
   const ab = pos === 'GK' ? ABIL.GK : ABIL.field,
     good = rnd(0, 5)
   let nm = name.trim()
-  if (!nm) nm = gx('SL.rname()').join(' ')
+  if (!nm)
+    nm = `${pick(['佐藤', '鈴木', '高橋', '田中', '伊藤', '渡辺', '山本', '中村', '小林', '加藤', '吉田', '山田', '松本', '井上', '木村'])} ${pick(['陽翔', '蓮', '湊', '悠真', '大和', '颯太', '樹', '陸', '翔', '健太', '奏太', '大翔', '悠人', '晴'])}`
   const [sei, ...m] = nm.split(/\s+/)
   return {
     name: nm,
@@ -376,7 +523,7 @@ function newLife(name, pref, pos) {
     hs: null,
     goals: 0,
     nat: {},
-    face: gx(`SL.face(${js(nm + R())})`),
+    face: '',
   }
 }
 const ROLE = { rookie: '見習い', out: 'ベンチ外', bench: 'ベンチ入り', reg: 'スタメン', star: 'エース', xi: 'スタメン' }
@@ -395,7 +542,7 @@ function kidRole() {
 let posSel = 'FW'
 const lives = () => +(localStorage.getItem('slotLives') || 1)
 function check() {
-  $('btnStart').disabled = !W
+  $('btnStart').disabled = false
   $('lifeN').textContent = `${lives()}回目の人生`
 }
 $('inPos').innerHTML = ['GK', 'DF', 'MF', 'FW']
@@ -412,8 +559,6 @@ $('btnStart').onclick = () => {
   try {
     localStorage.setItem('slotMe', JSON.stringify({ name: $('inName').value, pref, pos: posSel }))
   } catch (e) {}
-  initWorld(pref)
-  RULES = gx('SL.rules()')
   P = newLife($('inName').value, pref, posSel)
   play()
 }
@@ -751,8 +896,10 @@ function prepSenshuken() {
           r = row++
         T.cur = { row: r, opp }
         T.wake()
-        const seed = (R() * 4294967296) >>> 0,
-          res = await engineMatch(opp, seed)
+        // 試合のエンジンで計算して「見る」で見られるのは、選手権の決勝だけ（オーナー：重いので）。ほかは結果だけ
+        const fin = rows[r][0] === '全国' && rows[r][1] === '決勝',
+          seed = fin ? (R() * 4294967296) >>> 0 : null,
+          res = fin ? await engineMatch(opp, seed) : quickMatch(opp)
         T.games.push({ row: r, opp, seed, res, ttl: rows[r].join(' ') })
         T.wake()
         if (res.win !== 0) return rows[r]
@@ -820,6 +967,7 @@ async function senshuken(T) {
   P.hist.push([`高${gy}`, `選手権 ${res}`, ROLE[P.role]])
   // 試合ごとに「見る」（裏で計算した試合と同じ試合が流れる）
   for (const m of T.games) {
+    if (m.seed == null) continue
     m.li.children[2].innerHTML = '<button>見る</button>'
     m.li.children[2].firstChild.onclick = () => watchMatch(m.opp, m.ttl, m.seed)
   }
@@ -899,6 +1047,12 @@ async function lastWinter() {
 
 // ================= 試合を見る（ゲームの試合のエンジン・自分に▼） =================
 // 自分の試合の結果：試合のエンジンで最後まで計算する（見えないところで）。同じ種で「見る」と、まったく同じ試合になる（オーナー：見た試合と結果を合わせる）
+// 決勝以外：ゲームの結果だけの計算（すぐ出る）
+function quickMatch(opp) {
+  const res = gx(`SL.ko('${P.hs}', '${opp}')`)
+  res.me = myGoals(res.sc[0])
+  return res
+}
 // 試合のエンジンは前の試合のことを少し覚えているので、1試合ごとに新しく開く（見るときと同じ、まっさらな状態から）
 function freshEngine() {
   return new Promise(r => {
@@ -1324,7 +1478,10 @@ $('btnAgain').onclick = () => {
 async function play() {
   P.y = 0
   while (P.y < 12) {
-    if (P.y === 6) await forkJr()
+    if (P.y === 6) {
+      await ensureWorld()
+      await forkJr()
+    }
     if (P.y === 9) {
       await forkHs()
       joinHs()
@@ -1348,4 +1505,5 @@ async function play() {
   endCard()
 }
 buildTable()
+bootTitle()
 bootWorld()
