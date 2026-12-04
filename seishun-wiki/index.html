@@ -3,159 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="高校サッカー部の監督ゲーム「青春イレブン」の攻略Wiki。練習メニュー・スキル・リーグと大会・スカウトと招待状のまとめ。">
+<meta name="description" content="高校サッカー部の監督ゲーム「青春イレブン」の遊び方。練習メニュー・スキル・リーグと大会・スカウトと招待状のまとめ。">
 <link rel="icon" href="/seishun-wiki/img/appicon.png">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head>
 <body>
-<title>青春イレブン攻略Wiki</title>
+<title>青春イレブン 遊び方</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;700&display=swap">
 <style>
-/* 攻略Wikiのふつうの形（白地・細い灰色の線・青いリンク）。明るい画面だけ */
+/* 青春イレブンの画面と同じ見た目：深い緑の黒板・チョークの白・金の文字・ドットの字（ゲームの --chalk --gold --ink と同じ色） */
 :root {
-  color-scheme: light;
-  --bg: #ffffff;
-  --fg: #333333;
-  --mute: #888888;
-  --line: #dddddd;
-  --soft: #f5f5f5;
-  --link: #2a6fdb;
-  --green: #1f8f5f;
-  --red: #d33a3a;
-  --yellow: #f5c518;
+  color-scheme: dark;
+  --bg: #0c1811;
+  --board: #14271c;
+  --board2: #1a3324;
+  --fg: #f3f6ee;
+  --mute: #a9b8a8;
+  --line: rgba(243, 246, 238, 0.22);
+  --gold: #f2c84b;
+  --link: #9fd8ff;
+  --dot: 'DotGothic16', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', monospace;
+  --ui: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
 }
 * { box-sizing: border-box }
-body { background: var(--bg); color: var(--fg); font: 15px/1.7 -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', Meiryo, sans-serif; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: #fff }
+body { background: var(--bg); color: var(--fg); font: 500 15px/1.75 var(--ui); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
 a { color: var(--link); text-decoration: none }
-:focus-visible { outline: 2px solid var(--link); outline-offset: 1px }
-.in { max-width: 760px; margin: 0 auto; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)) }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px }
+.in { max-width: 720px; margin: 0 auto; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)) }
 
-/* いちばん上 */
-.top { border-top: 3px solid var(--green); border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5 }
-.top .in { display: flex; align-items: center; height: 52px; gap: 6px }
-.logo { white-space: nowrap; font-weight: 800; font-size: 17px; color: var(--green); letter-spacing: .02em; display: flex; align-items: center; gap: 6px }
-.logo img { width: 32px; height: 32px; border-radius: 7px }
+/* いちばん上：アイコンと題。右に検索とメニュー */
+.top { background: #08120c; border-bottom: 2px solid var(--gold); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5 }
+.top .in { display: flex; align-items: center; height: 50px; gap: 4px }
+.logo { white-space: nowrap; font: 400 18px var(--dot); color: var(--fg); display: flex; align-items: center; gap: 8px }
+.logo img { width: 30px; height: 30px; border-radius: 6px }
+.logo small { font-size: 13px; color: var(--gold) }
 .top .sp { flex: 1 }
-.ic { display: flex; flex-direction: column; align-items: center; font-size: 10px; line-height: 1.2; white-space: nowrap; color: var(--mute); padding: 0 5px; background: none; border: 0; cursor: pointer; font-family: inherit }
-.ic svg { width: 22px; height: 22px; stroke: var(--green); fill: none; stroke-width: 2 }
+.ic { display: grid; place-items: center; width: 42px; height: 42px; background: none; border: 0; cursor: pointer; padding: 0 }
+.ic svg { width: 24px; height: 24px; stroke: var(--fg); fill: none; stroke-width: 2 }
+.menu { position: absolute; left: 0; right: 0; top: 100%; background: #08120c; border-bottom: 2px solid var(--gold); max-height: 70vh; overflow: auto }
+.menu a { display: block; max-width: 720px; margin: 0 auto; padding: 12px 16px; border-top: 1px solid var(--line); color: var(--fg); font: 400 16px var(--dot) }
 
-/* ゲームの見出し */
-.ban { position: relative; background: #222; margin: 0 auto; max-width: 760px }
-.ban img.bg { display: block; width: 100%; height: 170px; object-fit: cover; object-position: center 35% }
-.ban .t { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-left, 0px)); background: rgba(0,0,0,.55) }
-.ban .t img { width: 44px; height: 44px; border-radius: 8px; background: #111 }
-.ban .t b { color: #fff; font-size: 17px; line-height: 1.3 }
-
-/* 3列のメニュー */
-.nav { display: grid; grid-template-columns: repeat(3, 1fr); border-left: 1px solid var(--line); max-width: 760px; margin: 0 auto }
-.nav a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 46px; padding: 4px; color: var(--fg); font-size: 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); line-height: 1.3 }
-.nav a:active { background: var(--soft) }
-.nav a:last-child:nth-child(3n + 1) { grid-column: span 3 }
-.nav a:last-child:nth-child(3n + 2) { grid-column: span 2 }
-
-/* 検索 */
-.srch { background: var(--soft); padding-block: 12px }
+/* 検索（上の虫めがねで開く） */
+.srch { background: #08120c; padding-block: 10px; border-bottom: 1px solid var(--line) }
 .srch form { display: flex; gap: 8px; position: relative }
-.srch input { flex: 1; min-width: 0; height: 42px; border: 1px solid #ccc; padding: 0 10px; font: inherit; font-size: 16px; background: #fff; color: var(--fg) }
-.srch button { width: 72px; height: 42px; border: 1px solid #ccc; background: #fff; font: inherit; font-weight: 700; color: var(--fg); cursor: pointer }
-.sres { position: absolute; left: 0; right: 0; top: 46px; background: #fff; border: 1px solid #ccc; z-index: 4; max-height: 60vh; overflow: auto }
-.sres a { display: block; padding: 9px 12px; border-bottom: 1px solid var(--line) }
+.srch input { flex: 1; min-width: 0; height: 42px; border: 2px solid var(--line); padding: 0 10px; font: inherit; font-size: 16px; background: var(--board); color: var(--fg) }
+.srch button { width: 72px; height: 42px; border: 2px solid var(--gold); background: var(--board2); font: 400 16px var(--dot); color: var(--gold); cursor: pointer }
+.sres { position: absolute; left: 0; right: 0; top: 46px; background: #08120c; border: 2px solid var(--line); z-index: 4; max-height: 60vh; overflow: auto }
+.sres a { display: block; padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--fg) }
 .sres a small { display: block; color: var(--mute); font-size: 12px }
 .sres p { margin: 0; padding: 10px 12px; color: var(--mute) }
 
-/* 注目 */
-.sub { font-size: 12px; color: var(--mute); font-weight: 400; margin-top: 3px }
-.att { border: 2px solid var(--red); margin-block: 14px; padding: 6px 12px }
-.att a, .att p { display: flex; gap: 6px; align-items: flex-start; padding: 6px 0; font-weight: 700; margin: 0 }
-.att a::before { content: "!"; flex: none; width: 18px; height: 18px; margin-top: 3px; border: 2px solid var(--red); border-radius: 50%; color: var(--red); font-size: 11px; font-weight: 800; display: grid; place-items: center }
-.att .h { color: var(--red); padding-top: 8px }
+/* 表紙：絵の上に題を黒板の札で置く */
+.hero { position: relative; max-width: 720px; margin: 0 auto }
+.hero img.bg { display: block; width: 100%; height: 190px; object-fit: cover; object-position: center 35% }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 24, 17, 0) 45%, var(--bg) 100%) }
+.hero .t { position: absolute; left: 14px; bottom: 6px; z-index: 1; font: 400 26px/1.2 var(--dot); color: var(--fg); text-shadow: 2px 2px 0 #08160d }
+.hero .t small { display: block; font-size: 14px; color: var(--gold) }
 
-/* タブ・ランキング */
-.tabs { display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px }
-.tabs button { height: 44px; border: 1px solid var(--line); background: var(--soft); color: var(--mute); font: inherit; font-weight: 700; cursor: pointer }
-.tabs button.on { background: #fff; color: var(--fg); border-bottom-color: #fff }
-.rank { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-top: 0 }
-.rank li { border-bottom: 1px solid var(--line) }
-.rank li:last-child { border-bottom: 0 }
-.rank a { display: flex; align-items: center; gap: 12px; padding: 12px; font-weight: 700 }
-.rank .n { flex: none; width: 30px; height: 30px; background: var(--yellow); color: #333; display: grid; place-items: center; font-weight: 800 }
-.rank time { flex: none; color: var(--mute); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums }
-.mo { text-align: right; padding: 10px 0 0; font-weight: 700 }
+/* 表紙の見出しと、記事への入口（ゲームの部屋のメニューと同じ、2列の板のボタン） */
+.sec { font: 400 17px var(--dot); color: var(--gold); margin: 22px 0 8px; display: flex; align-items: center; gap: 10px }
+.sec::after { content: ""; flex: 1; border-top: 2px dashed var(--line) }
+.first { list-style: none; margin: 0; padding: 0; border: 2px solid var(--line); background: var(--board) }
+.first li + li { border-top: 1px dashed var(--line) }
+.first a { display: flex; gap: 10px; align-items: baseline; padding: 11px 12px; color: var(--fg) }
+.first a i { font: 400 15px var(--dot); color: var(--gold); font-style: normal; flex: none }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.cards a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 54px; padding: 6px 8px; font: 400 15px/1.35 var(--dot); color: var(--fg); background: linear-gradient(180deg, #2c7a4f 0%, #1d5a39 100%); border: 2px solid var(--fg); box-shadow: 0 3px 0 #08160d }
+.cards a:active { transform: translateY(2px); box-shadow: 0 1px 0 #08160d }
+.cards a:last-child:nth-child(odd) { grid-column: span 2 }
 
 /* 記事 */
-.bc { font-size: 12px; color: var(--mute); padding-block: 10px 0 }
-.art h1 { font-size: 21px; line-height: 1.45; margin: 8px 0 4px }
-.upd { font-size: 12px; color: var(--mute); margin-bottom: 12px }
-.toc { border: 1px solid var(--line); background: var(--soft); padding: 8px 12px; margin: 12px 0 }
-.toc b { font-size: 13px }
-.toc ol { margin: 4px 0 0; padding-left: 20px; font-size: 14px }
-.art h2 { font-size: 18px; line-height: 1.4; margin: 28px 0 10px; padding: 8px 10px; background: var(--soft); border-left: 5px solid var(--green) }
-.art h3 { font-size: 16px; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 2px solid var(--green) }
+.bc { font-size: 12px; color: var(--mute); padding-block: 12px 0 }
+.bc a { color: var(--mute); text-decoration: underline }
+.art h1 { font: 400 23px/1.4 var(--dot); margin: 6px 0 2px; color: var(--fg) }
+.upd { font-size: 12px; color: var(--mute); margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--gold) }
+.toc { border: 2px solid var(--line); background: var(--board); padding: 8px 12px; margin: 12px 0 }
+.toc b { font: 400 14px var(--dot); color: var(--gold) }
+.toc ol { margin: 4px 0 0; padding-left: 22px; font-size: 14px }
+.toc a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line) }
+.art h2 { font: 400 19px/1.4 var(--dot); color: var(--gold); margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 2px dashed var(--line) }
+.art h3 { font: 400 16px var(--dot); margin: 18px 0 6px; color: var(--fg) }
+.art h3::before { content: "▶ "; color: var(--gold); font-size: 12px }
 .art p { margin: 8px 0 }
 .note { color: var(--mute); font-size: 13px }
 .tw { overflow-x: auto; margin: 8px 0 }
-table { width: 100%; border-collapse: collapse; font-size: 14px }
-th { background: #e8f3ee; border: 1px solid #c9ddd3; padding: 6px 8px; text-align: center; white-space: nowrap; font-weight: 700 }
+table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--board) }
+th { background: var(--board2); border: 1px solid var(--line); padding: 6px 8px; text-align: center; white-space: nowrap; font: 400 14px var(--dot); color: var(--gold) }
 td { border: 1px solid var(--line); padding: 7px 8px; vertical-align: middle }
 td.nm { font-weight: 700; white-space: nowrap }
 td.nm img { width: 28px; height: 28px; object-fit: contain; vertical-align: middle; margin-right: 4px }
 td.num { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums }
 td small { display: block; color: var(--mute); font-size: 12px }
 .rb { font-size: 12px; font-weight: 700; white-space: nowrap }
-.rb.r0 { color: #777 } .rb.r1 { color: #2a6fdb } .rb.r2 { color: #9b3fd1 } .rb.r3 { color: #d98a00 }
+.rb.r0 { color: #c9d4c6 } .rb.r1 { color: #6fb6ff } .rb.r2 { color: #d09bf5 } .rb.r3 { color: var(--gold) }
 ol.steps, ul.pl { padding-left: 22px }
 ol.steps li, ul.pl li { margin: 4px 0 }
-.filter input { width: 100%; height: 40px; border: 1px solid #ccc; padding: 0 10px; font: inherit; font-size: 16px }
-.seg { display: flex; flex-wrap: wrap; gap: 0; margin: 10px 0; border-left: 1px solid #ccc }
-.seg button { flex: 1; height: 36px; border: 1px solid #ccc; border-left: 0; background: #fff; font: inherit; font-size: 13px; color: var(--fg); cursor: pointer; min-width: 70px }
-.seg button.on { background: var(--green); color: #fff; border-color: var(--green) }
+ol.steps li::marker, ul.pl li::marker { color: var(--gold) }
+.filter input { width: 100%; height: 40px; border: 2px solid var(--line); padding: 0 10px; font: inherit; font-size: 16px; background: var(--board); color: var(--fg) }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 }
+.seg button { flex: 1; height: 36px; border: 2px solid var(--line); background: var(--board); font: 400 14px var(--dot); color: var(--fg); cursor: pointer; min-width: 70px }
+.seg button.on { background: var(--board2); color: var(--gold); border-color: var(--gold) }
 .evc { margin: 0 0 18px }
-.evc h3 .kb { font-size: 11px; font-weight: 700; color: #fff; padding: 1px 6px; margin-right: 6px; vertical-align: 2px }
-.kb.k0 { background: #888 } .kb.k1 { background: var(--link) } .kb.k2 { background: #d98a00 }
+.evc h3 .kb { font-size: 11px; color: #08160d; padding: 1px 6px; margin-right: 6px; vertical-align: 2px }
+.kb.k0 { background: #c9d4c6 } .kb.k1 { background: #6fb6ff } .kb.k2 { background: var(--gold) }
 .evc .meta { color: var(--mute); font-size: 13px; margin: 0 }
-.rel { margin-top: 28px }
-.rlist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line) }
-.rlist li + li { border-top: 1px solid var(--line) }
-.rlist a { display: block; padding: 11px 12px; font-weight: 700 }
-/* 上の「メニュー」で開く記事の一覧 */
-.menu { position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 8px 14px rgba(0,0,0,.14); max-height: 70vh; overflow: auto }
-.menu a { display: block; max-width: 760px; margin: 0 auto; padding: 12px 16px; border-top: 1px solid var(--line); color: var(--fg); font-weight: 700 }
-footer { border-top: 1px solid var(--line); margin-top: 30px; padding-block: 16px 40px; color: var(--mute); font-size: 12px; text-align: center }
+.rel { margin-top: 34px }
+.rlist { list-style: none; margin: 0; padding: 0; border: 2px solid var(--line); background: var(--board) }
+.rlist li + li { border-top: 1px dashed var(--line) }
+.rlist a { display: block; padding: 11px 12px; color: var(--fg) }
+.rlist a::before { content: "▶ "; color: var(--gold); font-size: 11px }
+footer { border-top: 2px dashed var(--line); margin-top: 34px; padding-block: 16px 40px; color: var(--mute); font: 400 13px var(--dot); text-align: center }
 /* スマホの幅に収める：名前の欄も折り返す表・欄 */
 table.wrap td.nm, td.nm.wr { white-space: normal }
 td.nm small { font-weight: 400 }
 td.nm.it { min-width: 11.5em }
+td.nm.st { min-width: 7.2em }
+td.mv { min-width: 7em }
 </style>
 
 <header class="top"><div class="in">
-  <a class="logo" href="#top"><img src="/seishun-wiki/img/appicon.png" alt="">青春イレブン攻略</a>
+  <a class="logo" href="#top"><img src="/seishun-wiki/img/appicon.png" alt="">青春イレブン<small>遊び方</small></a>
   <span class="sp"></span>
-  <button class="ic" type="button" id="sbtn" aria-label="検索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>検索</button>
-  <button class="ic" type="button" id="mbtn" aria-label="メニュー" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー</button>
-</div><nav class="menu" id="menu" hidden><a href="#start">はじめ方と序盤の進め方</a><a href="#training">練習メニューの効果一覧</a><a href="#events">イベントの選択肢と結果</a><a href="#stats">能力とプレースタイル</a><a href="#skills">スキル一覧と効果</a><a href="#items">アイテム一覧</a><a href="#leagues">リーグと大会のしくみ</a><a href="#scout">スカウトと招待状</a><a href="#dream">代表戦と最後の相手</a><a href="#growth">成長タイプ（早熟・晩成・天才）</a><a href="#facility">学校の施設</a></nav></header>
+  <button class="ic" type="button" id="sbtn" aria-label="検索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
+  <button class="ic" type="button" id="mbtn" aria-label="記事の一覧" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div><nav class="menu" id="menu" hidden><a href="#start">はじめ方と序盤の進め方</a><a href="#training">練習メニューの効果一覧</a><a href="#events">イベントの選択肢と結果</a><a href="#stats">能力とプレースタイル</a><a href="#skills">スキル一覧と効果</a><a href="#items">アイテム一覧</a><a href="#leagues">リーグと大会のしくみ</a><a href="#scout">スカウトと招待状</a><a href="#dream">代表戦と最後の相手</a><a href="#growth">成長タイプ（早熟・晩成・天才）</a><a href="#facility">学校の施設</a></nav>
+<div class="srch" id="srch" hidden><div class="in"><form id="sform" role="search"><input id="q" type="search" placeholder="記事の中から検索" aria-label="記事の中から検索" autocomplete="off"><button type="submit">検索</button><div class="sres" id="sres" hidden></div></form></div></div></header>
 
 <main>
-  <div class="ban"><img class="bg" src="/seishun-wiki/img/champ.webp" alt=""><div class="t"><img src="/seishun-wiki/img/appicon.png" alt=""><b>青春イレブン攻略｜高校サッカー</b></div></div>
-  <nav class="nav" id="nav"><a href="#start">はじめ方</a><a href="#training">練習メニュー</a><a href="#events">イベント選択肢</a><a href="#stats">能力とスタイル</a><a href="#skills">スキル一覧</a><a href="#items">アイテム</a><a href="#leagues">リーグと大会</a><a href="#scout">スカウトと招待状</a><a href="#dream">代表戦</a><a href="#growth">成長タイプ</a><a href="#facility">施設</a></nav>
-  <div class="srch"><div class="in"><form id="sform" role="search"><input id="q" type="search" placeholder="攻略Wiki内から検索" aria-label="攻略Wiki内から検索" autocomplete="off"><button type="submit">検索</button><div class="sres" id="sres" hidden></div></form></div></div>
-
-  <div class="in" id="top-view">
-    <div class="att">
-      <a href="#start">リリース記念：12月31日までに始めると伝説の招待状がもらえる</a>
-      <p class="h">【序盤の進め方】</p>
-      <a href="#start">はじめ方と序盤の進め方</a>
-      <a href="#training">練習メニューで伸びる能力</a>
-      <p class="h">【よく見られている情報】</p>
-      <a href="#scout">スカウト招待状の確率と来る選手</a>
-      <a href="#leagues">リーグの段と昇格のしかた</a>
+  <div id="top-view">
+    <div class="hero"><img class="bg" src="/seishun-wiki/img/champ.webp" alt=""><div class="t">青春イレブン<small>遊び方</small></div></div>
+    <div class="in">
+      <h2 class="sec">はじめに</h2>
+      <ul class="first">
+        <li><a href="#start"><i>1</i>はじめ方と序盤の進め方</a></li>
+        <li><a href="#training"><i>2</i>練習メニューの効果一覧</a></li>
+        <li><a href="#scout"><i>3</i>スカウトと招待状</a></li>
+      </ul>
+      <h2 class="sec">記事</h2>
+      <nav class="cards" id="nav"><a href="#start">はじめ方</a><a href="#training">練習メニュー</a><a href="#events">イベント選択肢</a><a href="#stats">能力とスタイル</a><a href="#skills">スキル一覧</a><a href="#items">アイテム</a><a href="#leagues">リーグと大会</a><a href="#scout">スカウトと招待状</a><a href="#dream">代表戦</a><a href="#growth">成長タイプ</a><a href="#facility">施設</a></nav>
     </div>
-    <div class="tabs" role="tablist"><button class="on" data-t="pop" type="button">人気記事</button><button data-t="new" type="button">新着記事</button></div>
-    <ol class="rank" id="t-pop"><li><a href="#training"><span class="n">1</span>練習メニューの効果一覧</a></li><li><a href="#scout"><span class="n">2</span>スカウトと招待状</a></li><li><a href="#skills"><span class="n">3</span>スキル一覧と効果</a></li><li><a href="#start"><span class="n">4</span>はじめ方と序盤の進め方</a></li><li><a href="#leagues"><span class="n">5</span>リーグと大会のしくみ</a></li></ol>
-    <ol class="rank" id="t-new" hidden><li><a href="#start"><time>12/4</time>はじめ方と序盤の進め方</a></li><li><a href="#training"><time>12/4</time>練習メニューの効果一覧</a></li><li><a href="#stats"><time>12/4</time>能力とプレースタイル</a></li><li><a href="#skills"><time>12/4</time>スキル一覧と効果</a></li><li><a href="#items"><time>12/4</time>アイテム一覧</a></li><li><a href="#leagues"><time>12/4</time>リーグと大会のしくみ</a></li></ol>
   </div>
 
-  <div class="in"><section class="art" id="a-start" data-title="はじめ方と序盤の進め方" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ はじめ方と序盤の進め方</nav><h1>はじめ方と序盤の進め方</h1><div class="upd">最終更新：2026年12月4日</div>
+  <div class="in"><section class="art" id="a-start" data-title="はじめ方と序盤の進め方" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ はじめ方と序盤の進め方</nav><h1>はじめ方と序盤の進め方</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>青春イレブンの序盤の進め方をまとめています。1年の流れと、最初に気をつけることを確認しましょう。</p>
 <div class="toc"><b>目次</b><ol><li><a href="#" data-to="s1">1年の流れ</a></li><li><a href="#" data-to="s2">序盤に気をつけること</a></li><li><a href="#" data-to="s3">リリース記念の配布</a></li></ol></div><h2 id="s1">1年の流れ</h2>
 <div class="tw"><table><thead><tr><th>時期</th><th>やること</th></tr></thead><tbody><tr><td class="nm ">4月1日</td><td>2年目からは、スカウト招待状が1枚届く</td></tr><tr><td class="nm ">4月</td><td>入学式。新入生が部員になる（一覧で長押しすると能力が見られる）</td></tr><tr><td class="nm ">毎週日曜</td><td>その週の練習の結果を聞いて、来週の練習メニューを決める（右上の確定で進む）</td></tr><tr><td class="nm ">土日</td><td>リーグ戦と大会。試合の日は練習なし</td></tr><tr><td class="nm ">不定期</td><td>イベント。選んだ答えで能力・やる気・疲労が変わる</td></tr><tr><td class="nm ">3月</td><td>卒業式。年度替わりにリーグの昇格・降格が決まる</td></tr></tbody></table></div>
@@ -163,7 +154,7 @@ td.nm.it { min-width: 11.5em }
 <ul class="pl"><li><b>疲労は50まで</b>：50を超えると練習中に怪我をしやすい。休養を週1〜2日入れる</li><li><b>やる気</b>：絶好調で練習の伸びが1.3倍、絶不調で0.7倍</li><li><b>スカウト</b>：監督室から来年の新入生に声をかけられる。返事は3週間後</li><li><b>試合の通知</b>：試合はアプリを閉じても進む。通知をオンにすると得点や流れが届く</li><li><b>ライセンス</b>：サマーカップや全国大会に出るとき、都道府県リーグ2部より上のリーグに上がるときに、全国大会エントリーライセンスが必要</li></ul>
 <h2 id="s3">リリース記念の配布</h2>
 <p>2026年12月31日までに新しく始めたデータに、アイテムと練習道具が各2個と、「伝説の招待状」1枚が配られます。伝説の招待状を使うと、その場で選手が1人、1年生として転校してきます（総合70〜75）。</p>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-training" data-title="練習メニューの効果一覧" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ 練習メニューの効果一覧</nav><h1>練習メニューの効果一覧</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-training" data-title="練習メニューの効果一覧" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ 練習メニューの効果一覧</nav><h1>練習メニューの効果一覧</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>練習メニューごとに伸びる能力と、1日でたまる疲労の一覧です。</p>
 <div class="toc"><b>目次</b><ol><li><a href="#" data-to="t1">メニューごとの伸びる能力</a></li><li><a href="#" data-to="t2">伸び方を決めるもの</a></li><li><a href="#" data-to="t3">最初の1週間のメニュー</a></li><li><a href="#" data-to="t4">特別特訓と練習道具</a></li></ol></div><h2 id="t1">メニューごとの伸びる能力</h2>
 <div class="tw"><table><thead><tr><th>メニュー</th><th>伸びる能力</th><th>疲労</th></tr></thead><tbody><tr><td class="nm "><img src="/seishun-wiki/img/t_shoot.webp" alt="" loading="lazy" onerror="this.remove()">シュート</td><td>フィールド：シュート精度・シュート力・フリーキック・PK<br>GK：キック・フリーキック・PK</td><td class="num ">+12</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/t_pass.webp" alt="" loading="lazy" onerror="this.remove()">パス</td><td>フィールド：パス精度・パススピード・視野<br>GK：キック・パス精度・パススピード・視野</td><td class="num ">+10</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/t_dribble.webp" alt="" loading="lazy" onerror="this.remove()">ドリブル</td><td>フィールド：ドリブル・ドリブル速度・トラップ・逆足<br>GK：トラップ・逆足</td><td class="num ">+12</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/t_defense.webp" alt="" loading="lazy" onerror="this.remove()">守備</td><td>フィールド：タックル・スライディング・ヘディング<br>GK：キャッチ</td><td class="num ">+12</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/t_physical.webp" alt="" loading="lazy" onerror="this.remove()">フィジカル</td><td>フィールド：スピード・スタミナ・フィジカル・ジャンプ力・動き出し<br>GK：スピード・ジャンプ力・スタミナ・フィジカル</td><td class="num ">+18</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/t_gk.webp" alt="" loading="lazy" onerror="this.remove()">GK</td><td>GK：セービング・キャッチ・飛び出し</td><td class="num ">+10</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/t_game.webp" alt="" loading="lazy" onerror="this.remove()">紅白戦</td><td>全部の能力（少しずつ）</td><td class="num ">+14</td></tr><tr><td class="nm ">休養</td><td>—</td><td class="num good">-25</td></tr><tr><td class="nm ">特別特訓</td><td>練習道具を使う（下の表）</td><td class="num ">—</td></tr></tbody></table></div>
@@ -177,36 +168,32 @@ td.nm.it { min-width: 11.5em }
 <div class="tw"><table><thead><tr><th>練習道具</th><th>伸びる能力</th></tr></thead><tbody><tr><td class="nm "><img src="/seishun-wiki/img/ui_tr_ladder.webp" alt="" loading="lazy" onerror="this.remove()">ラダー</td><td>フィールド：スピード・ドリブル速度・動き出し<br>GK：スピード</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/ui_tr_vest.webp" alt="" loading="lazy" onerror="this.remove()">重りベスト</td><td>フィールド：スタミナ・フィジカル・ジャンプ力<br>GK：スタミナ・フィジカル・ジャンプ力</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/ui_tr_board.webp" alt="" loading="lazy" onerror="this.remove()">戦術ボード</td><td>フィールド：パス精度・パススピード・視野<br>GK：パス精度・パススピード・視野</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/ui_tr_cone.webp" alt="" loading="lazy" onerror="this.remove()">マーカーコーン</td><td>フィールド：ドリブル・トラップ・逆足<br>GK：トラップ・逆足</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/ui_tr_spike.webp" alt="" loading="lazy" onerror="this.remove()">スパイク</td><td>フィールド：シュート精度・シュート力・ヘディング・フリーキック・PK<br>GK：キック・フリーキック・PK</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/ui_tr_dummy.webp" alt="" loading="lazy" onerror="this.remove()">タックルダミー</td><td>フィールド：タックル・スライディング</td></tr><tr><td class="nm "><img src="/seishun-wiki/img/ui_tr_glove.webp" alt="" loading="lazy" onerror="this.remove()">キーパーグローブ</td><td>GK：セービング・キャッチ・飛び出し</td></tr></tbody></table></div>
 <div class="tw"><table><thead><tr><th>レア度</th><th>N</th><th>R</th><th>SR</th><th>UR</th></tr></thead><tbody><tr><td>もらえる経験値</td><td class="num">10</td><td class="num">50</td><td class="num">250</td><td class="num">500</td></tr><tr><td>購買の値段</td><td class="num">1万円</td><td class="num">5万円</td><td class="num">25万円</td><td class="num">50万円</td></tr></tbody></table></div>
 <p class="note">練習道具は購買で買えるほか、試合に勝ったときやイベントのあとにもらえることがあります。上のリーグほど、レア度の高い道具が出やすくなります。</p>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-events" data-title="イベントの選択肢と結果" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ イベントの選択肢と結果</nav><h1>イベントの選択肢と結果</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-events" data-title="イベントの選択肢と結果" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ イベントの選択肢と結果</nav><h1>イベントの選択肢と結果</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>イベントの選択肢と結果の一覧です。どの選択肢にも良い点と悪い点があります。</p>
 <div class="evs"><p class="note">準備中です。</p></div>
 <p class="note">選んだあとに、ときどきアイテムや練習道具がもらえます（卒業式・入学式は除く）。</p>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-stats" data-title="能力とプレースタイル" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ 能力とプレースタイル</nav><h1>能力とプレースタイル</h1><div class="upd">最終更新：2026年12月4日</div>
-<p>選手の能力の1つずつが試合で何に効くかと、プレースタイルごとの動きの違いです。</p>
-<div class="toc"><b>目次</b><ol><li><a href="#" data-to="s1">6つのまとまり</a></li><li><a href="#" data-to="s2">フィールドの選手の能力</a></li><li><a href="#" data-to="s3">キーパーの能力</a></li><li><a href="#" data-to="s4">プレースタイル</a></li><li><a href="#" data-to="s5">ほかに知っておくこと</a></li></ol></div><h2 id="s1">6つのまとまり</h2>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-stats" data-title="能力とプレースタイル" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ 能力とプレースタイル</nav><h1>能力とプレースタイル</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="toc"><b>目次</b><ol><li><a href="#" data-to="p1">6つのまとまり</a></li><li><a href="#" data-to="p2">フィールドの選手の能力</a></li><li><a href="#" data-to="p3">キーパーの能力</a></li><li><a href="#" data-to="p4">プレースタイル</a></li></ol></div><h2 id="p1">6つのまとまり</h2>
 <p>一覧に出る6つの数字は、下の能力の平均です。総合は6つの平均です。</p>
-<div class="tw"><table><thead><tr><th>まとまり</th><th>中身</th></tr></thead><tbody><tr><td class="nm">スピード</td><td>スピード・ドリブル速度・動き出し</td></tr><tr><td class="nm">スタミナ</td><td>スタミナ・フィジカル・ジャンプ力</td></tr><tr><td class="nm">パス</td><td>パス精度・パススピード・視野</td></tr><tr><td class="nm">ドリブル</td><td>ドリブル・トラップ・逆足</td></tr><tr><td class="nm">シュート</td><td>シュート精度・シュート力・ヘディング・フリーキック・PK</td></tr><tr><td class="nm">守備</td><td>タックル・スライディング</td></tr></tbody></table></div>
-<h2 id="s2">フィールドの選手の能力</h2>
-<div class="tw"><table><thead><tr><th>能力</th><th>試合で効くこと</th></tr></thead><tbody><tr><td class="nm">スピード</td><td>走る速さの上限と加速の速さ。ドリブルで相手を抜くときにも少し効く。</td></tr><tr><td class="nm">スタミナ</td><td>試合中の体力の減りにくさと回復の速さ。体力が落ちると走る速さ・シュートやキックの正確さが下がる。試合後の疲れもたまりにくい。</td></tr><tr><td class="nm">パススピード</td><td>パスのボールの速さ。速いほど相手がカットに間に合わないが、受け手は止めにくくなる。</td></tr><tr><td class="nm">パス精度</td><td>パスやクロスのぶれの小ささ。高いほどワンツーや、すき間を通すパス・サイドを変える長いパスを選びやすい。</td></tr><tr><td class="nm">シュート精度</td><td>シュートが枠に飛ぶ確率と決まりやすさ。</td></tr><tr><td class="nm">シュート力</td><td>シュートの強さ。強いほどキーパーが止めにくく、遠めからのシュートほど差が出る。直接フリーキックにも効く。</td></tr><tr><td class="nm">タックル</td><td>ドリブルしてくる相手からボールを奪う確率。低いと奪えなかったときに足を引っかけてファウルになりやすい。</td></tr><tr><td class="nm">スライディング</td><td>抜かれそうなときにスライディングに行く回数と、それで奪える確率。高いほどファウルになりにくい。</td></tr><tr><td class="nm">ドリブル</td><td>相手を抜く・タックルされてもボールを守る・背中に相手を背負って前を向く確率。高いほど自分で運ぶ・仕掛ける選択をしやすい。</td></tr><tr><td class="nm">ドリブル速度</td><td>ボールを持って運ぶときの速さ。</td></tr><tr><td class="nm">ジャンプ力</td><td>クロスやロングボールの空中戦の競り合いに効く。</td></tr><tr><td class="nm">ヘディング</td><td>空中戦の競り合いでいちばん大きく効く。ヘディングシュートの正確さもこの値で決まる。</td></tr><tr><td class="nm">視野</td><td>首を振ってまわりを見る回数と、相手の位置をどれだけ正確に覚えているか。高いほど空いている味方や広い側を見つけ、スルーパスやすき間を通すパスを選ぶ。</td></tr><tr><td class="nm">フィジカル</td><td>ドリブルとタックルの1対1、空中戦の競り合いに効く。競り勝ったあと胸で収めやすく、ロングスロー（スキル）の正確さにも効く。</td></tr><tr><td class="nm">トラップ</td><td>パスを受けたときのトラップミスの起きにくさと、止めて次の動きに移るまでの速さ。空中戦に勝ったあと胸で収めるのにも効く。</td></tr><tr><td class="nm">逆足</td><td>逆足で蹴ったパス・クロス・シュートは、逆足の値までしか正確にならない。利き足と反対側へ出すときやサイドによって逆足を使う。</td></tr><tr><td class="nm">動き出し</td><td>裏へ走り出すタイミングの早さと正確さ。オフサイドラインで止まって、オフサイドになりにくい。</td></tr><tr><td class="nm">フリーキック</td><td>直接フリーキックの決まりやすさと曲がり方、フリーキックやコーナーキックで中へ蹴るボールの正確さ。コーナーキックはキッカーを決めていなければこの値がいちばん高い選手が蹴る。</td></tr><tr><td class="nm">PK</td><td>PKの決まりやすさ。PK戦の蹴る順番の目安にも使われる。</td></tr></tbody></table></div>
-<h2 id="s3">キーパーの能力</h2>
-<p>キーパーの総合は、セービング・キャッチ・キック・飛び出し・スピード・ジャンプ力の6つの平均です。</p>
-<div class="tw"><table><thead><tr><th>能力</th><th>試合で効くこと</th></tr></thead><tbody><tr><td class="nm">セービング</td><td>シュートを止める力。PKを止める確率や、1対1で足元へ飛び込んで止める確率にも効く。</td></tr><tr><td class="nm">キャッチ</td><td>止めたシュートをはじかずにキャッチできる確率と、ゴール前のクロスを飛び出してキャッチできる確率。</td></tr><tr><td class="nm">キック</td><td>ゴールキックやロングキックなど、大きく蹴るボールの速さと正確さ。</td></tr><tr><td class="nm">飛び出し</td><td>1対1や裏へのボールで前に出る判断と距離。高いほど前で間を詰め、裏へのボールに先に出ていき、足元へ飛び込める範囲も広い。</td></tr><tr><td class="nm">スピード</td><td>キーパーが走る速さ。裏へのボールに相手より先に届くかの判断にも使われる。</td></tr><tr><td class="nm">ジャンプ力</td><td>空中戦の競り合いに効く（キーパーがいちばん近くにいるとき）。</td></tr><tr><td class="nm">パス精度</td><td>近くへのパスの正確さ（大きく蹴るボールはキックで決まる）。</td></tr><tr><td class="nm">パススピード</td><td>近くへのパスのボールの速さ（大きく蹴るボールはキックで決まる）。</td></tr><tr><td class="nm">視野</td><td>フィールドの選手と同じく、まわりを見る回数や相手の位置の正確さ、パスの選び方に効く。</td></tr><tr><td class="nm">トラップ</td><td>ボールを受けてから次の動きに移るまでの速さ（キーパーはトラップミスはしない）。</td></tr><tr><td class="nm">逆足</td><td>逆足で蹴ったパスは逆足の値までしか正確にならない。</td></tr><tr><td class="nm">スタミナ</td><td>キーパーは試合中に体力が減らないので、試合後の疲れのたまりにくさにだけ効く。</td></tr><tr><td class="nm">フィジカル</td><td>空中戦の競り合いに効く（キーパーがいちばん近くにいるとき）。</td></tr><tr><td class="nm">PK</td><td>PK戦で蹴るときの決まりやすさと、蹴る順番の目安。</td></tr><tr><td class="nm">フリーキック</td><td>—</td></tr></tbody></table></div>
-<h2 id="s4">プレースタイル</h2>
-<p>スタイルは選手ごとに1つあり、その位置で使えるときは本人のスタイルで動きます。監督が指示すると、その位置のスタイルを変えられます。</p>
-<div class="tw"><table><thead><tr><th>スタイル</th><th>試合での動き</th></tr></thead><tbody><tr><td class="nm">ショットストッパー<div class="sub">GK</div></td><td>キーパーの基本の動きのまま（スイーパー型のように前へ出る範囲は広がらない）。<div class="sub">向いている能力：セービング・ジャンプ力</div></td></tr><tr><td class="nm">スイーパー型<div class="sub">GK</div></td><td>1対1や裏へのボールに前へ出ていく範囲が広くなる。<div class="sub">向いている能力：飛び出し・スピード・キック</div></td></tr><tr><td class="nm">ストッパー<div class="sub">CB</div></td><td>相手のFWからボールを奪う確率が少し上がる。<div class="sub">向いている能力：タックル・フィジカル・ヘディング</div></td></tr><tr><td class="nm">カバー型<div class="sub">CB</div></td><td>—<div class="sub">向いている能力：スピード・視野・スライディング</div></td></tr><tr><td class="nm">ビルドアップ型<div class="sub">CB</div></td><td>自分でボールを運ぶ回数と、ライン間に立つ味方へ縦パスを入れる回数が増える。<div class="sub">向いている能力：パス精度・視野・トラップ</div></td></tr><tr><td class="nm">攻撃型<div class="sub">SB・WB</div></td><td>サイドハーフを外から追い越す回数とクロスが増える。サイドバックは攻めのときに高い位置を取る。<div class="sub">向いている能力：スピード・スタミナ・ドリブル・パス精度</div></td></tr><tr><td class="nm">守備型<div class="sub">SB・WB・AN</div></td><td>サイドバック・ウイングバックでは追い越しが減り、攻めのときも低めの位置で支える。アンカーではボールを奪いやすくなり、寄せられたら後ろへ戻すパスを選びやすい。<div class="sub">向いている能力：タックル・スライディング・スタミナ</div></td></tr><tr><td class="nm">インバート型<div class="sub">SB</div></td><td>後ろで回す場面以外では中へ絞ってボランチの位置に立ち、外を追い越すことはほとんどしない。<div class="sub">向いている能力：パス精度・視野・トラップ</div></td></tr><tr><td class="nm">レジスタ<div class="sub">AN</div></td><td>サイドを変えるパス・スルーパス・足元へのパスを選ぶ回数が増える。<div class="sub">向いている能力：パス精度・視野・パススピード</div></td></tr><tr><td class="nm">ボックストゥボックス<div class="sub">VO・IH</div></td><td>味方がゴール前で持ったとき、エリアへ遅れて走り込む。ボールを持てば自分で運ぶことも多い。<div class="sub">向いている能力：スタミナ・タックル・スピード・シュート力</div></td></tr><tr><td class="nm">潰し屋<div class="sub">VO</div></td><td>ボールを奪う確率が上がる。寄せられたら後ろへ戻すパスを選びやすい。<div class="sub">向いている能力：タックル・スライディング・フィジカル</div></td></tr><tr><td class="nm">配給型<div class="sub">VO</div></td><td>サイドを変えるパスとスルーパスを選ぶ回数が増える。<div class="sub">向いている能力：パススピード・パス精度・視野</div></td></tr><tr><td class="nm">チャンスメーカー<div class="sub">IH</div></td><td>スルーパスと足元へのパスを選ぶ回数が増える。<div class="sub">向いている能力：視野・パス精度・トラップ</div></td></tr><tr><td class="nm">飛び出し型<div class="sub">IH・OMF</div></td><td>味方がゴール前で持ったとき、エリアへ走り込む回数が多い。トップ下ではシュートも選びやすい。<div class="sub">向いている能力：動き出し・シュート精度・スピード</div></td></tr><tr><td class="nm">No.10<div class="sub">OMF</div></td><td>スルーパスと足元へのパスを選ぶ回数が増え、自分で運ぶことも多い。<div class="sub">向いている能力：視野・トラップ・ドリブル</div></td></tr><tr><td class="nm">ハードワーク型<div class="sub">SH</div></td><td>ボールを奪う確率が少し上がる。相手の裏へ走る回数は少なめ。<div class="sub">向いている能力：スタミナ・タックル</div></td></tr><tr><td class="nm">突破型<div class="sub">SH・WG</div></td><td>縦に仕掛けてクロスを上げる回数が増える。ウイングでは中へ流れない。<div class="sub">向いている能力：ドリブル・ドリブル速度・スピード</div></td></tr><tr><td class="nm">中へ入る型<div class="sub">SH</div></td><td>中へ流れる動きが多く、中へ切り込んでシュートを狙う。<div class="sub">向いている能力：シュート精度・ドリブル・トラップ</div></td></tr><tr><td class="nm">カットイン型<div class="sub">WG</div></td><td>中へ切り込む回数とシュートが増え、縦への突破は少なめ。<div class="sub">向いている能力：ドリブル・シュート精度</div></td></tr><tr><td class="nm">幅取り型<div class="sub">WG</div></td><td>中へ流れずタッチライン際に残り、クロスを上げる回数が多い。<div class="sub">向いている能力：スピード・パス精度・スタミナ</div></td></tr><tr><td class="nm">ターゲットマン<div class="sub">FW</div></td><td>背負って受けたとき前を向かず、近くの味方へ落とすことが多い。裏へ走る回数は少なめ。<div class="sub">向いている能力：ヘディング・フィジカル・ジャンプ力</div></td></tr><tr><td class="nm">裏抜け型<div class="sub">FW</div></td><td>相手の裏へ走る回数がいちばん多く、下がって受けることは少ない。<div class="sub">向いている能力：スピード・動き出し</div></td></tr><tr><td class="nm">偽9番<div class="sub">FW</div></td><td>下がって足元で受ける動きが多く、裏へ走る回数は少なめ。背負って受けたら前を向くことも多い。<div class="sub">向いている能力：視野・トラップ・ドリブル</div></td></tr><tr><td class="nm">ストライカー<div class="sub">FW</div></td><td>シュートを選ぶ回数がいちばん多い。背負って受けたら前を向くことも多い。<div class="sub">向いている能力：シュート精度・シュート力・動き出し</div></td></tr></tbody></table></div>
-<h2 id="s5">ほかに知っておくこと</h2>
-<ul class="pl"><li>身長は空中戦の競り合いに効きます。高いほど有利です。</li><li>体力が落ちると、走る速さ・シュートの決まりやすさ・パスやキックの正確さ・タックルの勝ちやすさが下がります。体力の減り方はスタミナで決まります。</li><li>作戦の「攻撃にかける人数」で、裏への走り・ゴール前への走り込み・サイドバックの追い越しの回数がまとめて増減します。</li><li>キックオフ・フリーキック・コーナーキックのキッカーは監督が決められます。決めていないコーナーキックは、フリーキックの値がいちばん高い選手が蹴ります。</li></ul>
-
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-skills" data-title="スキル一覧と効果" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ スキル一覧と効果</nav><h1>スキル一覧と効果</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="tw"><table><thead><tr><th>まとまり</th><th>中身</th></tr></thead><tbody><tr><td class="nm ">スピード</td><td>スピード・ドリブル速度・動き出し</td></tr><tr><td class="nm ">スタミナ</td><td>スタミナ・フィジカル・ジャンプ力</td></tr><tr><td class="nm ">パス</td><td>パス精度・パススピード・視野</td></tr><tr><td class="nm ">ドリブル</td><td>ドリブル・トラップ・逆足</td></tr><tr><td class="nm ">シュート</td><td>シュート精度・シュート力・ヘディング・フリーキック・PK</td></tr><tr><td class="nm ">守備</td><td>タックル・スライディング</td></tr></tbody></table></div>
+<p>キーパーの6つは、セービング・キャッチ・キック・飛び出し・スピード・ジャンプ力です。</p>
+<h2 id="p2">フィールドの選手の能力</h2>
+<div class="tw"><table><thead><tr><th>能力</th><th>試合で効くこと</th></tr></thead><tbody><tr><td class="nm ">スピード</td><td>走る速さの上限と加速の速さ</td></tr><tr><td class="nm ">スタミナ</td><td>試合中の体力の減りにくさと回復の速さ</td></tr><tr><td class="nm ">パススピード</td><td>パスのボールの速さ</td></tr><tr><td class="nm ">パス精度</td><td>パスやクロスのぶれの小ささ</td></tr><tr><td class="nm ">シュート精度</td><td>シュートが枠に飛ぶ確率と決まりやすさ</td></tr><tr><td class="nm ">シュート力</td><td>シュートの強さ</td></tr><tr><td class="nm ">タックル</td><td>ドリブルしてくる相手からボールを奪う確率</td></tr><tr><td class="nm ">スライディング</td><td>抜かれそうなときにスライディングに行く回数と、それで奪える確率</td></tr><tr><td class="nm ">ドリブル</td><td>相手を抜く・タックルされてもボールを守る・背中に相手を背負って前を向く確率</td></tr><tr><td class="nm ">ドリブル速度</td><td>ボールを持って運ぶときの速さ</td></tr><tr><td class="nm ">ジャンプ力</td><td>クロスやロングボールの空中戦の競り合いに効く</td></tr><tr><td class="nm ">ヘディング</td><td>空中戦の競り合いでいちばん大きく効く</td></tr><tr><td class="nm ">視野</td><td>首を振ってまわりを見る回数と、相手の位置をどれだけ正確に覚えているか</td></tr><tr><td class="nm ">フィジカル</td><td>ドリブルとタックルの1対1、空中戦の競り合いに効く</td></tr><tr><td class="nm ">トラップ</td><td>パスを受けたときのトラップミスの起きにくさと、止めて次の動きに移るまでの速さ</td></tr><tr><td class="nm ">逆足</td><td>逆足で蹴ったパス・クロス・シュートは、逆足の値までしか正確にならない</td></tr><tr><td class="nm ">動き出し</td><td>裏へ走り出すタイミングの早さと正確さ</td></tr><tr><td class="nm ">フリーキック</td><td>直接フリーキックの決まりやすさと曲がり方、フリーキックやコーナーキックで中へ蹴るボールの正確さ</td></tr><tr><td class="nm ">PK</td><td>PKの決まりやすさ</td></tr></tbody></table></div>
+<h2 id="p3">キーパーの能力</h2>
+<div class="tw"><table><thead><tr><th>能力</th><th>試合で効くこと</th></tr></thead><tbody><tr><td class="nm ">セービング</td><td>シュートを止める力</td></tr><tr><td class="nm ">キャッチ</td><td>止めたシュートをはじかずにキャッチできる確率と、ゴール前のクロスを飛び出してキャッチできる確率</td></tr><tr><td class="nm ">キック</td><td>ゴールキックやロングキックなど、大きく蹴るボールの速さと正確さ</td></tr><tr><td class="nm ">飛び出し</td><td>1対1や裏へのボールで前に出る判断と距離</td></tr><tr><td class="nm ">スピード</td><td>キーパーが走る速さ</td></tr><tr><td class="nm ">ジャンプ力</td><td>空中戦の競り合いに効く（キーパーがいちばん近くにいるとき）</td></tr><tr><td class="nm ">パス精度</td><td>近くへのパスの正確さ（大きく蹴るボールはキックで決まる）</td></tr><tr><td class="nm ">パススピード</td><td>近くへのパスのボールの速さ（大きく蹴るボールはキックで決まる）</td></tr><tr><td class="nm ">視野</td><td>フィールドの選手と同じく、まわりを見る回数や相手の位置の正確さ、パスの選び方に効く</td></tr><tr><td class="nm ">トラップ</td><td>ボールを受けてから次の動きに移るまでの速さ（キーパーはトラップミスはしない）</td></tr><tr><td class="nm ">逆足</td><td>逆足で蹴ったパスは逆足の値までしか正確にならない</td></tr><tr><td class="nm ">スタミナ</td><td>キーパーは試合中に体力が減らないので、試合後の疲れのたまりにくさにだけ効く</td></tr><tr><td class="nm ">フィジカル</td><td>空中戦の競り合いに効く（キーパーがいちばん近くにいるとき）</td></tr><tr><td class="nm ">PK</td><td>PK戦で蹴るときの決まりやすさと、蹴る順番の目安</td></tr><tr><td class="nm ">フリーキック</td><td>—</td></tr></tbody></table></div>
+<h2 id="p4">プレースタイル</h2>
+<p>選手ごとに1つあります。「作戦」の「選手ごとの指示」で、位置ごとに変えられます。</p>
+<div class="tw"><table><thead><tr><th>スタイル</th><th>動き</th><th>向いている能力</th></tr></thead><tbody><tr><td class="nm wr st">ショットストッパー<small>GK</small></td><td class="mv">ゴール前で構える</td><td>セービング・ジャンプ力</td></tr><tr><td class="nm wr st">スイーパー型<small>GK</small></td><td class="mv">前に出て裏をケア</td><td>飛び出し・スピード・キック</td></tr><tr><td class="nm wr st">ストッパー<small>CB</small></td><td class="mv">前に出て潰す</td><td>タックル・フィジカル・ヘディング</td></tr><tr><td class="nm wr st">カバー型<small>CB</small></td><td class="mv">後ろでカバー</td><td>スピード・視野・スライディング</td></tr><tr><td class="nm wr st">ビルドアップ型<small>CB</small></td><td class="mv">後ろから組み立てる</td><td>パス精度・視野・トラップ</td></tr><tr><td class="nm wr st">攻撃型<small>SB・WB</small></td><td class="mv">積極的に上がる</td><td>スピード・スタミナ・ドリブル・パス精度</td></tr><tr><td class="nm wr st">守備型<small>SB・WB・AN</small></td><td class="mv">上がらず守る</td><td>タックル・スライディング・スタミナ</td></tr><tr><td class="nm wr st">インバート型<small>SB</small></td><td class="mv">中へ入って組み立て</td><td>パス精度・視野・トラップ</td></tr><tr><td class="nm wr st">レジスタ<small>AN</small></td><td class="mv">配球の起点</td><td>パス精度・視野・パススピード</td></tr><tr><td class="nm wr st">ボックストゥボックス<small>VO・IH</small></td><td class="mv">攻守に走る</td><td>スタミナ・タックル・スピード・シュート力</td></tr><tr><td class="nm wr st">潰し屋<small>VO</small></td><td class="mv">ボールを奪う</td><td>タックル・スライディング・フィジカル</td></tr><tr><td class="nm wr st">配給型<small>VO</small></td><td class="mv">前へ散らす</td><td>パススピード・パス精度・視野</td></tr><tr><td class="nm wr st">チャンスメーカー<small>IH</small></td><td class="mv">決定的なパス</td><td>視野・パス精度・トラップ</td></tr><tr><td class="nm wr st">飛び出し型<small>IH・OMF</small></td><td class="mv">ゴール前へ飛び出す</td><td>動き出し・シュート精度・スピード</td></tr><tr><td class="nm wr st">No.10<small>OMF</small></td><td class="mv">前で受けて崩す</td><td>視野・トラップ・ドリブル</td></tr><tr><td class="nm wr st">ハードワーク型<small>SH</small></td><td class="mv">上下に走る</td><td>スタミナ・タックル</td></tr><tr><td class="nm wr st">突破型<small>SH・WG</small></td><td class="mv">縦に仕掛ける</td><td>ドリブル・ドリブル速度・スピード</td></tr><tr><td class="nm wr st">中へ入る型<small>SH</small></td><td class="mv">中へ入ってシュート</td><td>シュート精度・ドリブル・トラップ</td></tr><tr><td class="nm wr st">カットイン型<small>WG</small></td><td class="mv">中へ切り込む</td><td>ドリブル・シュート精度</td></tr><tr><td class="nm wr st">幅取り型<small>WG</small></td><td class="mv">タッチライン際で幅を取る</td><td>スピード・パス精度・スタミナ</td></tr><tr><td class="nm wr st">ターゲットマン<small>FW</small></td><td class="mv">前で収める</td><td>ヘディング・フィジカル・ジャンプ力</td></tr><tr><td class="nm wr st">裏抜け型<small>FW</small></td><td class="mv">裏へ抜ける</td><td>スピード・動き出し</td></tr><tr><td class="nm wr st">偽9番<small>FW</small></td><td class="mv">下がって受ける</td><td>視野・トラップ・ドリブル</td></tr><tr><td class="nm wr st">ストライカー<small>FW</small></td><td class="mv">ゴール前で決める</td><td>シュート精度・シュート力・動き出し</td></tr></tbody></table></div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-skills" data-title="スキル一覧と効果" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ スキル一覧と効果</nav><h1>スキル一覧と効果</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>スキルの一覧と効果です。選手は1人1つスキルを持ち、「必殺技の書」で入れ替えられます。</p>
 <div class="filter"><input id="sk-q" type="search" placeholder="スキル名・ポジションでしぼる" aria-label="スキルをしぼりこむ"></div>
 <div class="tw"><table id="sk-t"><thead><tr><th>スキル</th><th>効果</th></tr></thead><tbody><tr data-q="スーパーサブFW・MF後半から出ると全能力+6%（後半15分から+9%・30分から+12%）"><td class="nm">スーパーサブ<small>FW・MF</small></td><td>後半から出ると全能力+6%（後半15分から+9%・30分から+12%）</td></tr><tr data-q="ゴールハンターFWエリアの中のシュートが入りやすい（+10%）"><td class="nm">ゴールハンター<small>FW</small></td><td>エリアの中のシュートが入りやすい（+10%）</td></tr><tr data-q="ミドルの名手FW・MFエリアの外のシュートが入りやすい（+15%）"><td class="nm">ミドルの名手<small>FW・MF</small></td><td>エリアの外のシュートが入りやすい（+15%）</td></tr><tr data-q="空中戦の鬼FW・DFヘディング+12%・ジャンプ力+6%"><td class="nm">空中戦の鬼<small>FW・DF</small></td><td>ヘディング+12%・ジャンプ力+6%</td></tr><tr data-q="司令塔MFパス精度+6%・視野+8%"><td class="nm">司令塔<small>MF</small></td><td>パス精度+6%・視野+8%</td></tr><tr data-q="ドリブラーMF・FWドリブル+8%・ドリブル速度+5%"><td class="nm">ドリブラー<small>MF・FW</small></td><td>ドリブル+8%・ドリブル速度+5%</td></tr><tr data-q="プレースキッカーMF・FW・DFフリーキック+12%・パス精度+5%"><td class="nm">プレースキッカー<small>MF・FW・DF</small></td><td>フリーキック+12%・パス精度+5%</td></tr><tr data-q="走り屋MF・DF・FW試合中の体力の減りが-20%"><td class="nm">走り屋<small>MF・DF・FW</small></td><td>試合中の体力の減りが-20%</td></tr><tr data-q="鉄壁DFタックル+8%・スライディング+5%"><td class="nm">鉄壁<small>DF</small></td><td>タックル+8%・スライディング+5%</td></tr><tr data-q="冷静DF・MFファウル-25%・カード-40%"><td class="nm">冷静<small>DF・MF</small></td><td>ファウル-25%・カード-40%</td></tr><tr data-q="カバーリングDF守っているときスピード+5%"><td class="nm">カバーリング<small>DF</small></td><td>守っているときスピード+5%</td></tr><tr data-q="PKストッパーGKPKを止める確率+10%"><td class="nm">PKストッパー<small>GK</small></td><td>PKを止める確率+10%</td></tr><tr data-q="1対1の鬼GK1対1のシュートを止めやすい（-10%）"><td class="nm">1対1の鬼<small>GK</small></td><td>1対1のシュートを止めやすい（-10%）</td></tr><tr data-q="逆境GK・DF・MF・FW負けているとき全能力+4%"><td class="nm">逆境<small>全ポジション</small></td><td>負けているとき全能力+4%</td></tr><tr data-q="大舞台GK・DF・MF・FW全国大会と決勝で全能力+4%"><td class="nm">大舞台<small>全ポジション</small></td><td>全国大会と決勝で全能力+4%</td></tr><tr data-q="鉄人GK・DF・MF・FW試合での怪我-50%・試合の疲れ-20%"><td class="nm">鉄人<small>全ポジション</small></td><td>試合での怪我-50%・試合の疲れ-20%</td></tr><tr data-q="キャプテンシーGK・DF・MF・FWキャプテンとして試合に出ているときだけ、味方全員の全能力+1.5%（ベンチでは効かない）"><td class="nm">キャプテンシー<small>全ポジション</small></td><td>キャプテンとして試合に出ているときだけ、味方全員の全能力+1.5%（ベンチでは効かない）</td></tr><tr data-q="左足のファンタジスタDF・MF・FWパス・フリーキック・シュート+7%（左利きのみ）"><td class="nm">左足のファンタジスタ<small>DF・MF・FW</small></td><td>パス・フリーキック・シュート+7%（左利きのみ）</td></tr><tr data-q="分析官GK・DF・MF・FWピッチにいる間、味方全員の体力の減りが-5%"><td class="nm">分析官<small>全ポジション</small></td><td>ピッチにいる間、味方全員の体力の減りが-5%</td></tr><tr data-q="ロングスローDF・MF敵陣の深い所のスローインで、ゴール前まで投げ込む"><td class="nm">ロングスロー<small>DF・MF</small></td><td>敵陣の深い所のスローインで、ゴール前まで投げ込む</td></tr><tr data-q="下克上GK・DF・MF・FW相手のほうが平均が高いとき全能力+3%"><td class="nm">下克上<small>全ポジション</small></td><td>相手のほうが平均が高いとき全能力+3%</td></tr><tr data-q="守護神GK枠内のシュートを止める確率+5%"><td class="nm">守護神<small>GK</small></td><td>枠内のシュートを止める確率+5%<small>書でのみ習得</small></td></tr><tr data-q="要塞DFタックル・スライディング・ヘディング+8%"><td class="nm">要塞<small>DF</small></td><td>タックル・スライディング・ヘディング+8%<small>書でのみ習得</small></td></tr><tr data-q="フィールドの魔術師MF・FWドリブル・パス精度・視野+8%"><td class="nm">フィールドの魔術師<small>MF・FW</small></td><td>ドリブル・パス精度・視野+8%<small>書でのみ習得</small></td></tr><tr data-q="快速DF・MF・FWスピード・ドリブル速度+8%（サイドの選手だけ）"><td class="nm">快速<small>DF・MF・FW</small></td><td>スピード・ドリブル速度+8%（サイドの選手だけ）<small>書でのみ習得</small></td></tr><tr data-q="無尽蔵の心臓DF・MF・FWスタミナ+15%・後半はスピード+5%"><td class="nm">無尽蔵の心臓<small>DF・MF・FW</small></td><td>スタミナ+15%・後半はスピード+5%<small>書でのみ習得</small></td></tr><tr data-q="エースストライカーFWエリアの中のシュートが入りやすい（+15%）"><td class="nm">エースストライカー<small>FW</small></td><td>エリアの中のシュートが入りやすい（+15%）<small>書でのみ習得</small></td></tr></tbody></table></div>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-items" data-title="アイテム一覧" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ アイテム一覧</nav><h1>アイテム一覧</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-items" data-title="アイテム一覧" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ アイテム一覧</nav><h1>アイテム一覧</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>アイテムの一覧と効果です。部室の「アイテム」から使います。</p>
 <div class="tw"><table><thead><tr><th>アイテム</th><th>効果</th></tr></thead><tbody><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_invite.webp" alt="" loading="lazy" onerror="this.remove()">伝説の招待状</td><td>使うと、すごい選手が1人、1年生として転校してくる</td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_invite.webp" alt="" loading="lazy" onerror="this.remove()">伝説の招待状</td><td>使うと、すごい選手が1人、来年の春に入学してくる</td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_scoutInv.webp" alt="" loading="lazy" onerror="this.remove()">スカウト招待状</td><td>使うと、選手が1人、来年の春に入学してくる（虹・金・銀）</td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_skillNew.webp" alt="" loading="lazy" onerror="this.remove()">必殺技の書</td><td>今のスキルを、好きなスキルと入れ替える（書でしか覚えられないスキルもある）</td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_scoutSure.webp" alt="" loading="lazy" onerror="this.remove()">推薦状</td><td>スカウトで声をかける子が、必ず入部してくれる（スカウトの画面で使う）</td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_amulet.webp" alt="" loading="lazy" onerror="this.remove()">お守り</td><td>来年のスカウトに、強い選手が1人現れる</td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_posUp.webp" alt="" loading="lazy" onerror="this.remove()">ポジション特訓ノート</td><td>○の役割を◎にする<small>購買 200万円</small></td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_posOk.webp" alt="" loading="lazy" onerror="this.remove()">ポジション練習帳</td><td>選んだ役割に○が付く<small>購買 100万円</small></td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_heal.webp" alt="" loading="lazy" onerror="this.remove()">救急箱</td><td>怪我がすぐ治る<small>購買 30万円</small></td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_rest.webp" alt="" loading="lazy" onerror="this.remove()">スポーツドリンク</td><td>疲れがなくなる<small>購買 10万円</small></td></tr><tr><td class="nm wr it"><img src="/seishun-wiki/img/ui_onigiri.webp" alt="" loading="lazy" onerror="this.remove()">差し入れのおにぎり</td><td>調子が1段上がる<small>購買 10万円</small></td></tr></tbody></table></div>
 <h2 id="i1">手に入れ方</h2>
 <ul class="pl"><li>イベントで選んだあとに、ときどきもらえる（卒業式・入学式は除く）</li><li>試合に勝ったときに、まれに落ちる</li><li>文化祭では必ず1つもらえる</li><li>代表に選ばれた部員が帰ってきたときにもらえる</li><li>購買で買える（値段のある物だけ）</li><li><b>伝説の招待状・スカウト招待状</b>は配布だけ（<a href="#scout">スカウトと招待状</a>）</li></ul>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-leagues" data-title="リーグと大会のしくみ" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ リーグと大会のしくみ</nav><h1>リーグと大会のしくみ</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-leagues" data-title="リーグと大会のしくみ" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ リーグと大会のしくみ</nav><h1>リーグと大会のしくみ</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>リーグの段と昇格のしかた、1年の大会の一覧です。</p>
 <div class="toc"><b>目次</b><ol><li><a href="#" data-to="l1">リーグの段</a></li><li><a href="#" data-to="l2">昇格と降格</a></li><li><a href="#" data-to="l3">プラチナリーグの6地域</a></li><li><a href="#" data-to="l4">1年の大会</a></li><li><a href="#" data-to="l5">地域大会に出る学校</a></li></ol></div><h2 id="l1">リーグの段</h2>
 <div class="tw"><table><thead><tr><th>リーグ</th><th>校数</th><th>試合</th><th>強さ</th></tr></thead><tbody><tr><td class="nm">ダイヤモンド<small>EAST・WEST</small></td><td class="num">12校</td><td class="num">2回総当たり</td><td class="num">70〜82</td></tr><tr><td class="nm">プラチナ1部<small>全国6地域</small></td><td class="num">10校</td><td class="num">2回総当たり</td><td class="num">65〜72</td></tr><tr><td class="nm">プラチナ2部<small>全国6地域</small></td><td class="num">10校</td><td class="num">2回総当たり</td><td class="num">60〜67</td></tr><tr><td class="nm">県1部<small>各県</small></td><td class="num">10校</td><td class="num">2回総当たり</td><td class="num">50〜62</td></tr><tr><td class="nm">県2部<small>各県</small></td><td class="num">10校</td><td class="num">1回総当たり</td><td class="num">40〜52</td></tr><tr><td class="nm">県3部<small>各県</small></td><td class="num">10校</td><td class="num">1回総当たり</td><td class="num">30〜42</td></tr><tr><td class="nm">地区<small>各県</small></td><td class="num">10校</td><td class="num">1回総当たり</td><td class="num">20〜32</td></tr></tbody></table></div>
@@ -222,7 +209,7 @@ td.nm.it { min-width: 11.5em }
 <p>どの地域も8校のトーナメントです。県大会で優勝すると出られます。県大会の準優勝は、その年に県の2校目の枠があれば出られます。</p>
 <div class="tw"><table><thead><tr><th>地域大会</th><th>出る学校</th></tr></thead><tbody><tr><td class="nm ">北海道・東北</td><td>各県の優勝7校＋前の年の優勝校の県から1校</td></tr><tr><td class="nm ">関東</td><td>各県の優勝8校</td></tr><tr><td class="nm ">北信越</td><td>各県の優勝5校＋前の年の優勝校の県・準優勝校の県・ランダムな県から1校ずつ</td></tr><tr><td class="nm ">東海</td><td>各県の優勝・準優勝の8校</td></tr><tr><td class="nm ">近畿</td><td>各県の優勝6校＋前の年の優勝校の県・準優勝校の県から1校ずつ</td></tr><tr><td class="nm ">中国</td><td>各県の優勝5校＋前の年の優勝校の県・準優勝校の県・ランダムな県から1校ずつ</td></tr><tr><td class="nm ">四国</td><td>各県の優勝・準優勝の8校</td></tr><tr><td class="nm ">九州</td><td>各県の優勝8校</td></tr></tbody></table></div>
 <p class="note">1年目と、前の年の優勝校・準優勝校が同じ県のときは、ランダムな県になります。</p>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-scout" data-title="スカウトと招待状" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ スカウトと招待状</nav><h1>スカウトと招待状</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-scout" data-title="スカウトと招待状" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ スカウトと招待状</nav><h1>スカウトと招待状</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>スカウトと招待状、部員の上限と退部のまとめです。</p>
 <div class="toc"><b>目次</b><ol><li><a href="#" data-to="c1">スカウト</a></li><li><a href="#" data-to="c2">伝説の招待状</a></li><li><a href="#" data-to="c3">スカウト招待状</a></li><li><a href="#" data-to="c4">部員の上限と退部</a></li></ol></div><h2 id="c1">スカウト</h2>
 <p>候補の人数と強さは、今いるリーグで決まります。</p>
@@ -239,28 +226,28 @@ td.nm.it { min-width: 11.5em }
 <p class="note">エースと準エースは、スカウトの候補には出ません（招待状とお守りだけ）。</p>
 <h2 id="c4">部員の上限と退部</h2>
 <ul class="pl"><li>部員の上限は部室のレベルで決まる（23人・29人・35人・41人・47人・53人）</li><li>毎年の新入生は、部員が上限になるまで入る（スカウトや招待状で決まった子も、この人数に入る）</li><li>スカウト招待状は、部員が上限のときは使えない。部室のレベルを上げるか、退部で空きを作る</li><li><b>退部</b>：部室の部員の詳細から。3年生と、代表に選ばれている選手は退部させられない。部員を23人以下にはできない</li></ul>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-dream" data-title="代表戦と最後の相手" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ 代表戦と最後の相手</nav><h1>代表戦と最後の相手</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-dream" data-title="代表戦と最後の相手" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ 代表戦と最後の相手</nav><h1>代表戦と最後の相手</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>その年に取ったタイトルの数で、2月に特別な試合に招待されます。</p>
 <div class="toc"><b>目次</b><ol><li><a href="#" data-to="d1">招待の条件と相手</a></li><li><a href="#" data-to="d2">数えるタイトル</a></li><li><a href="#" data-to="d3">試合の日</a></li></ol></div><h2 id="d1">招待の条件と相手</h2>
-<div class="tw"><table><thead><tr><th>その年のタイトル</th><th>相手</th><th>勝ったごほうび</th></tr></thead><tbody><tr><td class="num">1つ</td><td class="nm ">U18日本代表</td><td>スカウト招待状</td></tr><tr><td class="num">2つ</td><td class="nm ">U20日本代表</td><td>スカウト招待状×2</td></tr><tr><td class="num">3つ</td><td class="nm ">A代表</td><td>スカウト招待状×3</td></tr><tr><td class="num">4つ（4冠）</td><td class="nm ">？？？</td><td>伝説の招待状</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>その年のタイトル</th><th>相手</th><th>勝ったごほうび</th></tr></thead><tbody><tr><td class="num">1つ</td><td class="nm wr">U18日本代表</td><td>スカウト招待状</td></tr><tr><td class="num">2つ</td><td class="nm wr">U20日本代表</td><td>スカウト招待状×2</td></tr><tr><td class="num">3つ</td><td class="nm wr">A代表</td><td>スカウト招待状×3</td></tr><tr><td class="num">4つ（4冠）</td><td class="nm wr">？？？</td><td>伝説の招待状</td></tr></tbody></table></div>
 <h2 id="d2">数えるタイトル</h2>
 <ul class="pl"><li>地域大会</li><li>サマーカップ</li><li>全国高校サッカー大会</li><li>ダイヤモンドリーグファイナル</li></ul>
 <h2 id="d3">試合の日</h2>
 <p>2月の第2土曜日、国立競技場で行われます。招待はその1週間前に届きます。</p>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-growth" data-title="成長タイプ（早熟・晩成・天才）" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ 成長タイプ（早熟・晩成・天才）</nav><h1>成長タイプ（早熟・晩成・天才）</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-growth" data-title="成長タイプ（早熟・晩成・天才）" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ 成長タイプ（早熟・晩成・天才）</nav><h1>成長タイプ（早熟・晩成・天才）</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>成長タイプごとの、学年ごとの伸び方の倍率です。選手の詳細で確認できます。</p>
 <div class="tw"><table><thead><tr><th>タイプ</th><th>1年</th><th>2年</th><th>3年</th><th>割合</th></tr></thead><tbody><tr><td class="nm ">早熟</td><td class="num">×1.5</td><td class="num">×1</td><td class="num">×0.5</td><td class="num">25%</td></tr><tr><td class="nm ">普通</td><td class="num">×1</td><td class="num">×1</td><td class="num">×1</td><td class="num">49%</td></tr><tr><td class="nm ">晩成</td><td class="num">×0.6</td><td class="num">×1</td><td class="num">×1.6</td><td class="num">25%</td></tr><tr><td class="nm ">天才</td><td class="num">×1.2</td><td class="num">×1.2</td><td class="num">×1.2</td><td class="num">1%</td></tr></tbody></table></div>
 <ul class="pl"><li><b>早熟</b>：1年生から戦力になるが、3年生では伸びにくい</li><li><b>晩成</b>：1年生のうちは伸びが遅く、3年生で大きく伸びる</li><li><b>天才</b>：100人に1人。3年間ずっとよく伸びる</li></ul>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-facility" data-title="学校の施設" hidden><nav class="bc"><a href="#top">青春イレブン攻略Wiki</a> ＞ 学校の施設</nav><h1>学校の施設</h1><div class="upd">最終更新：2026年12月4日</div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#facility">学校の施設</a></li></ul></div></section><section class="art" id="a-facility" data-title="学校の施設" hidden><nav class="bc"><a href="#top">遊び方</a> ＞ 学校の施設</nav><h1>学校の施設</h1><div class="upd">最終更新：2026年12月4日</div>
 <p>学校の施設でできることと、レベルを上げる費用・効果です。</p>
 <div class="tw"><table><thead><tr><th>施設</th><th>画面</th></tr></thead><tbody><tr><td class="nm ">グラウンド</td><td>練習</td></tr><tr><td class="nm ">部室</td><td>部員・背番号・アイテム・練習道具・OB</td></tr><tr><td class="nm ">監督室</td><td>日程・順位表・ランキング・スカウト・代表・ユニフォーム・歴代成績・設定</td></tr><tr><td class="nm ">ミーティングルーム</td><td>スタメン・相手</td></tr><tr><td class="nm ">購買</td><td>練習道具・アイテム</td></tr><tr><td class="nm ">校長室</td><td>部費・施設・評判</td></tr><tr><td class="nm ">情報室</td><td>準備中</td></tr></tbody></table></div>
 <h2 id="f1">施設のレベルを上げる費用</h2>
 <div class="tw"><table><thead><tr><th>レベル</th><th>部費</th></tr></thead><tbody><tr><td class="num">Lv1 → Lv2</td><td class="num">20万円</td></tr><tr><td class="num">Lv2 → Lv3</td><td class="num">100万円</td></tr><tr><td class="num">Lv3 → Lv4</td><td class="num">300万円</td></tr><tr><td class="num">Lv4 → Lv5</td><td class="num">500万円</td></tr><tr><td class="num">Lv5 → Lv6</td><td class="num">1000万円</td></tr></tbody></table></div>
 <h2 id="f2">レベルごとの効果</h2>
 <div class="tw"><table><thead><tr><th>施設</th><th>Lv1 → Lv6</th></tr></thead><tbody><tr><td class="nm">グラウンド<small>練習の成長率</small></td><td>+0% → +10% → +20% → +30% → +40% → +50%</td></tr><tr><td class="nm">部室<small>部員の上限</small></td><td>23人 → 29人 → 35人 → 41人 → 47人 → 53人</td></tr><tr><td class="nm">保健室<small>疲れにくさ</small></td><td>0% → 6% → 12% → 18% → 24% → 30%</td></tr><tr><td class="nm">ミーティングルーム<small>試合中の体力回復率</small></td><td>+0% → +5% → +10% → +15% → +20% → +25%</td></tr><tr><td class="nm">監督室<small>スカウト可能人数</small></td><td>1人 → 2人 → 3人 → 4人 → 5人 → 6人</td></tr><tr><td class="nm">トレーニングルーム<small>特別特訓の回数</small></td><td>週1回 → 週2回 → 週3回 → 週4回 → 週5回 → 週6回</td></tr></tbody></table></div>
-<div class="rel"><h2>関連記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li></ul></div></section></div>
+<div class="rel"><h2>ほかの記事</h2><ul class="rlist"><li><a href="#start">はじめ方と序盤の進め方</a></li><li><a href="#training">練習メニューの効果一覧</a></li><li><a href="#events">イベントの選択肢と結果</a></li><li><a href="#stats">能力とプレースタイル</a></li><li><a href="#skills">スキル一覧と効果</a></li><li><a href="#items">アイテム一覧</a></li><li><a href="#leagues">リーグと大会のしくみ</a></li><li><a href="#scout">スカウトと招待状</a></li><li><a href="#dream">代表戦と最後の相手</a></li><li><a href="#growth">成長タイプ（早熟・晩成・天才）</a></li></ul></div></section></div>
 </main>
-<footer><div class="in">青春イレブン攻略Wiki</div></footer>
+<footer><div class="in">青春イレブン　遊び方</div></footer>
 
 <script>
 (() => {
@@ -270,7 +257,7 @@ td.nm.it { min-width: 11.5em }
     const a = document.getElementById('a-' + location.hash.slice(1))
     top.hidden = !!a
     arts.forEach(x => (x.hidden = x !== a))
-    document.title = a ? a.dataset.title + '｜青春イレブン攻略Wiki' : '青春イレブン攻略Wiki'
+    document.title = a ? a.dataset.title + '｜青春イレブン 遊び方' : '青春イレブン 遊び方'
     window.scrollTo(0, 0)
   }
   document.addEventListener('click', e => { const a = e.target.closest('[data-to]'); if (a) { e.preventDefault(); document.getElementById(a.dataset.to).scrollIntoView() } })
@@ -282,18 +269,15 @@ td.nm.it { min-width: 11.5em }
   mbtn.onclick = e => { e.stopPropagation(); menuSet(menu.hidden) }
   document.addEventListener('click', e => { if (!e.target.closest('#menu') || e.target.closest('a')) menuSet(false) })
   addEventListener('hashchange', () => menuSet(false))
+  // 「検索」：検索の欄を開いて打てるようにする（もう一度押すと閉じる）
+  const srch = document.getElementById('srch')
   document.getElementById('sbtn').onclick = e => {
     e.stopPropagation()
     menuSet(false)
-    const q = document.getElementById('q')
-    q.scrollIntoView({ block: 'center' })
-    q.focus()
+    srch.hidden = !srch.hidden
+    if (!srch.hidden) document.getElementById('q').focus()
   }
-  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b))
-    document.getElementById('t-pop').hidden = b.dataset.t !== 'pop'
-    document.getElementById('t-new').hidden = b.dataset.t !== 'new'
-  })
+  addEventListener('hashchange', () => (srch.hidden = true))
   const q = document.getElementById('q'), res = document.getElementById('sres')
   const text = Object.fromEntries(arts.map(a => [a.id.slice(2), a.textContent]))
   function find() {
