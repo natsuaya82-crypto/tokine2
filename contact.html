@@ -1,95 +1,97 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>お問い合わせ｜刻音 TOKINE</title>
-<meta name="description" content="刻音（TOKINE）へのお問い合わせ。ご相談・お見積もりは無料です。">
-<link rel="icon" type="image/png" href="/icon.png">
-<link rel="apple-touch-icon" href="/icon.png">
-<meta property="og:title" content="お問い合わせ｜刻音 TOKINE">
-<meta property="og:description" content="刻音（TOKINE）へのお問い合わせ。ご相談・お見積もりは無料です。">
-<meta property="og:image" content="https://tokinets.com/ogp.png">
-<meta property="og:type" content="website">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | 刻音 -Tokine-</title>
+  <meta name="description" content="刻音(TOKINE)へのお問い合わせ。ご相談・お見積もりは無料です。">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <meta property="og:title" content="Contact | 刻音 -Tokine-">
+  <meta property="og:description" content="刻音(TOKINE)へのお問い合わせ。ご相談・お見積もりは無料です。">
+  <meta property="og:image" content="https://tokinets.com/ogp.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/extra.css">
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="logo" href="/">刻音</a>
-  <nav><a href="/services">サービス</a><a href="/tutor">家庭教師</a><a href="/#apps">アプリ</a><a href="/contact" class="on">お問い合わせ</a></nav>
-</div></header>
-<main>
-<div class="page-title"><div class="wrap">
-  <h1>お問い合わせ</h1>
-  <p>ご相談・お見積もりは無料です。内容を確認のうえ、メールでご連絡します。</p>
-</div></div>
 
-<section><div class="wrap">
-  <ul class="info">
-    <li>改善したい内容が決まっていない段階でも構いません。</li>
-    <li>面談は土日にも対応しています。</li>
-  </ul>
-  <form id="contactForm">
-    <input type="hidden" name="access_key" value="485b122d-bb9d-4305-9f80-c2aed1db030d">
-    <input type="hidden" name="subject" value="【tokinets.com】お問い合わせ">
-    <input type="hidden" name="from_name" value="刻音 お問い合わせフォーム">
-    <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
-    <label class="f">会社名<input type="text" name="会社名"></label>
-    <label class="f"><span>お名前<span class="req">必須</span></span><input type="text" name="name" required></label>
-    <label class="f"><span>メールアドレス<span class="req">必須</span></span><input type="email" name="email" required></label>
-    <fieldset>
-      <legend>ご相談内容（複数選択可）</legend>
-      <div class="opts">
-        <label><input type="checkbox" data-topic value="業務分析">業務分析</label>
-        <label><input type="checkbox" data-topic value="AI導入">AI導入</label>
-        <label><input type="checkbox" data-topic value="業務自動化">業務自動化</label>
-        <label><input type="checkbox" data-topic value="システム開発">システム開発</label>
-        <label><input type="checkbox" data-topic value="運用支援">運用支援</label>
-        <label><input type="checkbox" data-topic value="LP・ホームページ">LP・ホームページ</label>
-        <label><input type="checkbox" data-topic value="AIチャットボット">AIチャットボット</label>
-        <label><input type="checkbox" data-topic value="LINE公式アカウント">LINE公式アカウント</label>
-        <label><input type="checkbox" data-topic value="オンライン家庭教師">オンライン家庭教師</label>
-        <label><input type="checkbox" data-topic value="未定">未定</label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>面談のご希望</legend>
-      <div class="opts">
-        <label><input type="radio" name="面談のご希望" value="土日">土日</label>
-        <label><input type="radio" name="面談のご希望" value="平日夜">平日夜</label>
-        <label><input type="radio" name="面談のご希望" value="メールのみ">メールのみ</label>
-      </div>
-    </fieldset>
-    <label class="f"><span>ご相談の内容<span class="req">必須</span></span><textarea name="message" required placeholder="業種、困っている作業、ご希望の時期など"></textarea></label>
-    <button class="btn" type="submit">送信する</button>
-    <p id="formStatus" class="mail" role="status"></p>
-    <p class="mail">フォームが使えない場合は official@tokinets.com までご連絡ください。</p>
-  </form>
-</div></section>
-</main>
-<script>
-const form = document.getElementById('contactForm');
-const statusEl = document.getElementById('formStatus');
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = form.querySelector('button[type=submit]');
-  const fd = new FormData(form);
-  const topics = [...form.querySelectorAll('[data-topic]:checked')].map(x => x.value);
-  fd.set('ご相談内容', topics.join('、') || '未選択');
-  btn.disabled = true;
-  statusEl.textContent = '送信しています…';
-  try {
-    const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
-    const json = await res.json();
-    if (!json.success) throw new Error(json.message || 'failed');
-    form.reset();
-    statusEl.textContent = 'お問い合わせを受け付けました。内容を確認のうえ、メールでご連絡します。';
-  } catch (err) {
-    statusEl.textContent = '送信できませんでした。お手数ですが official@tokinets.com までご連絡ください。';
-  } finally { btn.disabled = false; }
-});
-</script>
-<footer><div class="wrap"><span>© 2026 刻音 TOKINE</span><nav><a href="/services">サービス</a><a href="/tutor">家庭教師</a><a href="/#apps">アプリ</a><a href="/contact">お問い合わせ</a><a href="/privacy.html">プライバシーポリシー</a></nav></div></footer>
+  <nav>
+    <a href="/" class="nav-logo">刻音<span class="nav-logo-sub">TOKINE</span></a>
+    <ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/services">Services</a></li><li><a href="/tutor">Tutor</a></li><li><a href="/works">Works</a></li><li><a href="/contact" class="active">Contact</a></li></ul>
+  </nav>
+
+  <header class="page-header inverted">
+    <p class="eyebrow">— Contact —</p>
+    <h1>お問い合わせ</h1>
+    <div class="section-divider"></div>
+    <p class="lead">ご相談・お見積もりは無料です。改善したい内容が決まっていない段階でも構いません。<br>面談は土日にも対応しています。</p>
+  </header>
+
+  <section class="section form-section">
+    <form id="contactForm" class="contact-form reveal">
+      <input type="hidden" name="access_key" value="485b122d-bb9d-4305-9f80-c2aed1db030d">
+      <input type="hidden" name="subject" value="【tokinets.com】お問い合わせ">
+      <input type="hidden" name="from_name" value="刻音 お問い合わせフォーム">
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+
+      <div class="field"><label for="company">会社名</label><input id="company" type="text" name="会社名" placeholder="株式会社〇〇（個人の方は空欄で構いません）"></div>
+      <div class="field"><label for="name">お名前 <span class="req">*</span></label><input id="name" type="text" name="name" required placeholder="山田 太郎"></div>
+      <div class="field"><label for="email">メールアドレス <span class="req">*</span></label><input id="email" type="email" name="email" required placeholder="example@mail.com"></div>
+      <div class="field"><label>ご相談内容（複数選択可）</label><div class="opts"><label><input type="checkbox" data-topic value="業務分析">業務分析</label><label><input type="checkbox" data-topic value="AI導入">AI導入</label><label><input type="checkbox" data-topic value="業務自動化">業務自動化</label><label><input type="checkbox" data-topic value="システム開発">システム開発</label><label><input type="checkbox" data-topic value="運用支援">運用支援</label><label><input type="checkbox" data-topic value="LP・ホームページ">LP・ホームページ</label><label><input type="checkbox" data-topic value="AIチャットボット">AIチャットボット</label><label><input type="checkbox" data-topic value="LINE公式アカウント">LINE公式アカウント</label><label><input type="checkbox" data-topic value="オンライン家庭教師">オンライン家庭教師</label><label><input type="checkbox" data-topic value="未定">未定</label></div></div>
+      <div class="field"><label>面談のご希望</label><div class="opts"><label><input type="radio" name="面談のご希望" value="土日">土日</label><label><input type="radio" name="面談のご希望" value="平日夜">平日夜</label><label><input type="radio" name="面談のご希望" value="メールのみ">メールのみ</label></div></div>
+      <div class="field"><label for="message">メッセージ <span class="req">*</span></label><textarea id="message" name="message" required placeholder="業種、困っている作業、ご希望の時期など。家庭教師の場合は学年と教科をお書きください。"></textarea></div>
+
+      <button type="submit" class="btn btn-fill">送信する <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div id="formStatus" class="form-status"></div>
+      <p class="form-note">フォームが使えない場合は、<a href="mailto:official@tokinets.com">official@tokinets.com</a> まで直接ご連絡ください。</p>
+    </form>
+  </section>
+
+  <footer>
+    <span class="footer-logo">刻音</span>
+    <div class="footer-links">
+      <a href="/services">Services</a>
+      <a href="/tutor">Tutor</a>
+      <a href="/works">Works</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+    </div>
+    <span class="footer-copy">&copy; 2026 Tokine</span>
+  </footer>
+
+  <script>
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  
+    const form = document.getElementById('contactForm');
+    const statusEl = document.getElementById('formStatus');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('button[type=submit]');
+      const fd = new FormData(form);
+      const topics = [...form.querySelectorAll('[data-topic]:checked')].map(x => x.value);
+      fd.set('ご相談内容', topics.join('、') || '未選択');
+      statusEl.className = 'form-status';
+      btn.disabled = true;
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message || 'failed');
+        form.reset();
+        statusEl.className = 'form-status ok';
+        statusEl.textContent = 'お問い合わせを受け付けました。内容を確認のうえ、メールでご連絡します。';
+      } catch (err) {
+        statusEl.className = 'form-status err';
+        statusEl.textContent = '送信に失敗しました。お手数ですが official@tokinets.com まで直接ご連絡ください。';
+      } finally { btn.disabled = false; }
+    });
+  </script>
+
 </body>
 </html>
