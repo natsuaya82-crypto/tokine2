@@ -1,0 +1,134 @@
+:root{
+  --bg:#0b0b0d; --bg2:#131316; --text:#e8e8eb; --dim:#a0a0a8; --line:rgba(255,255,255,.12); --gold:#d8b46a;
+  --sans:'Noto Sans JP',sans-serif; --serif:'Noto Serif JP',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.9;-webkit-font-smoothing:antialiased;word-break:auto-phrase}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.logo{font-family:var(--serif);font-size:20px;text-decoration:none}
+header.top nav{display:flex;gap:24px;font-size:14px}
+header.top nav a{text-decoration:none;color:var(--dim)}
+header.top nav a.on{color:var(--text)}
+
+.hero{background:linear-gradient(90deg,rgba(11,11,13,.94) 40%,rgba(11,11,13,.35)),url(/images/hero.png) center/cover;border-bottom:1px solid var(--line)}
+.hero .wrap{padding-top:120px;padding-bottom:120px}
+.hero h1{font-size:clamp(28px,4.4vw,44px);font-weight:500;line-height:1.5}
+.hero p{margin-top:18px;max-width:560px;color:#c8c8ce}
+
+.btn{display:inline-block;margin-top:32px;padding:13px 30px;background:var(--gold);color:#111;text-decoration:none;font-weight:500;border:0;font-family:inherit;font-size:15px;cursor:pointer}
+.btn.line{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:8px}
+
+main section{padding:80px 0;border-bottom:1px solid var(--line)}
+h2{font-size:24px;font-weight:500;margin-bottom:12px}
+.lead{color:var(--dim);max-width:720px;margin-bottom:40px}
+.page-title{padding:80px 0 0}
+.page-title h1{font-size:32px;font-weight:500}
+.page-title p{margin-top:12px;color:var(--dim);max-width:720px}
+
+/* 方針 */
+.policy{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.policy h3{font-size:16px;font-weight:500;margin-bottom:8px;padding-top:16px;border-top:1px solid var(--gold)}
+.policy p{color:var(--dim);font-size:14px}
+
+/* サービス一覧（トップ） */
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;border-top:1px solid var(--line)}
+.svc div{padding:22px 0;border-bottom:1px solid var(--line)}
+.svc h3{font-size:16px;font-weight:500}
+.svc p{color:var(--dim);font-size:14px;margin-top:4px}
+.more{display:inline-block;margin-top:24px;font-size:14px;color:var(--gold)}
+
+/* サービス詳細 */
+.detail{display:grid;grid-template-columns:1fr 300px;border:1px solid var(--line);background:var(--bg2)}
+.detail+.detail{margin-top:20px}
+.detail .main{padding:32px 36px}
+.detail h3{font-size:20px;font-weight:500}
+.detail .main>p{margin-top:8px;color:#c8c8ce}
+.detail ul{margin-top:16px;padding-left:1.2em;color:var(--dim);font-size:14px}
+.detail ul li{padding:2px 0}
+.detail .side{padding:32px 30px;border-left:1px solid var(--line);font-size:14px;color:var(--dim)}
+.detail .side b{display:block;color:var(--text);font-weight:500;margin-bottom:6px}
+.detail .side a{display:inline-block;margin-top:14px;color:var(--gold)}
+
+/* 料金 */
+table.price{width:100%;border-collapse:collapse}
+table.price th,table.price td{text-align:left;padding:18px 16px 18px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.price thead th{font-size:13px;font-weight:400;color:var(--dim);border-top:1px solid var(--line)}
+table.price tbody th{font-weight:500;width:22%}
+table.price td.yen{width:26%;white-space:nowrap}
+table.price td.desc{color:var(--dim);font-size:14px}
+.note{margin-top:14px;font-size:13px;color:var(--dim)}
+
+/* 進め方 */
+ol.steps{list-style:none;counter-reset:s;border-top:1px solid var(--line)}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:48px 200px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+ol.steps li::before{content:counter(s);color:var(--gold)}
+ol.steps b{font-weight:500}
+ol.steps span{color:var(--dim);font-size:14px}
+
+/* 業種 */
+.ind{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ind div{border:1px solid var(--line);padding:24px 26px;background:var(--bg2)}
+.ind h3{font-size:16px;font-weight:500;margin-bottom:6px}
+.ind p{color:var(--dim);font-size:14px}
+
+/* アプリ */
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.apps a{text-decoration:none;display:block}
+.apps .img{aspect-ratio:4/3;border:1px solid var(--line);overflow:hidden}
+.apps .img.jpel{background:#0f1c2e;display:flex;justify-content:center;align-items:flex-start;gap:10px;padding-top:18px}
+.apps .img.jpel img{width:40%}
+.apps .img.lingua{background:url(/images/lingua.png) center/cover}
+.apps .img.seishun{background:url(/images/seishun-ground.webp) center/cover;display:grid;place-items:center}
+.apps .img.seishun img{width:80%}
+.apps h3{margin-top:14px;font-size:17px;font-weight:500}
+.apps p{margin-top:4px;font-size:14px;color:var(--dim)}
+.apps .store{display:inline-block;margin-top:8px;font-size:13px;color:var(--gold)}
+
+/* フォーム */
+form{max-width:640px;display:grid;gap:22px}
+form label.f{display:grid;gap:6px;font-size:14px}
+form .req{font-size:12px;color:var(--gold);margin-left:8px}
+form input[type=text],form input[type=email],form textarea{width:100%;background:#141417;border:1px solid var(--line);color:var(--text);font:inherit;padding:12px 14px;outline:none}
+form input:focus,form textarea:focus{border-color:var(--gold)}
+form textarea{min-height:180px;resize:vertical}
+fieldset{border:0}
+legend{font-size:14px;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 24px;color:#c8c8ce;font-size:14px}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.opts input{accent-color:var(--gold);width:16px;height:16px}
+form .btn{justify-self:start;margin-top:4px}
+.mail{font-size:13px;color:var(--dim)}
+.info{margin-bottom:40px;color:var(--dim);font-size:14px}
+.info li{margin-left:1.2em}
+
+footer{padding:28px 0;font-size:12px;color:var(--dim)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+footer nav a{white-space:nowrap}
+table.price tbody tr:first-child th,table.price tbody tr:first-child td{border-top:1px solid var(--line)}
+table.price thead+tbody tr:first-child th,table.price thead+tbody tr:first-child td{border-top:0}
+footer a{text-decoration:none}
+
+@media (max-width:800px){
+  .wrap{padding:0 16px}
+  header.top nav{gap:16px;font-size:13px}
+  .hero{background:linear-gradient(rgba(11,11,13,.78),rgba(11,11,13,.92)),url(/images/hero.png) center/cover}
+  .hero .wrap{padding-top:80px;padding-bottom:80px}
+  .btn.line{margin-left:0;margin-top:12px}
+  main section{padding:60px 0}
+  .policy,.svc,.ind,.apps{grid-template-columns:1fr}
+  .policy{gap:24px}
+  .detail{grid-template-columns:1fr}
+  .detail .main{padding:24px 20px}
+  .detail .side{border-left:0;border-top:1px solid var(--line);padding:20px}
+  table.price,table.price tbody,table.price tr,table.price th,table.price td{display:block;width:100%!important}
+  table.price thead{display:none}
+  table.price tr{padding:16px 0;border-bottom:1px solid var(--line)}
+  table.price th,table.price td{border:0;padding:2px 0}
+  ol.steps li{grid-template-columns:32px 1fr;gap:2px 12px}
+  ol.steps span{grid-column:2}
+}
