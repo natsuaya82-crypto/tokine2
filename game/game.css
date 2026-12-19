@@ -1,0 +1,11 @@
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}body{margin:0;font:500 16px/1.8 var(--f);color:var(--ink);background:var(--bg);overflow-x:clip;font-feature-settings:"palt"}
+img,video{display:block;max-width:100%}a{color:inherit}h1,h2,h3,p,dl,dd{margin:0}p{text-wrap:pretty}h2{font-size:clamp(27px,4.2vw,46px);line-height:1.3;font-weight:900;letter-spacing:.01em;text-wrap:balance;word-break:auto-phrase}h3{font-size:21px;line-height:1.45;font-weight:900}
+.w{width:min(1180px,100% - 40px);margin-inline:auto}.band{padding-block:clamp(56px,8vw,112px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:8px 30px;font-weight:900;font-size:17px;text-decoration:none}a:focus-visible,video:focus-visible{outline:3px solid #2b7fff;outline-offset:3px}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px max(20px,(100vw - 1180px)/2) 20px;-webkit-overflow-scrolling:touch}.strip img{flex:none;width:min(272px,68vw);height:auto;scroll-snap-align:center}
+/* ほかのゲーム（どのページにも同じ形で置く） */
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.more a{position:relative;display:flex;align-items:center;gap:18px;min-height:190px;padding:30px max(20px,3.4vw);text-decoration:none;font:500 15px/1.6 "Zen Kaku Gothic New",sans-serif}.more b{display:block;font-size:21px;line-height:1.35;font-weight:900}.more img{width:92px;height:92px;border-radius:21px;flex:none}.more .eslogo{width:150px;height:auto;border-radius:0}
+.more .ms{background:linear-gradient(100deg,#4a2a9a,#c8488a 55%,#f0902e);color:#fff}.more .mj{background:linear-gradient(112deg,#0b0b0e 62%,#d3142c 62.2%);color:#fff}.more .me{background:linear-gradient(108deg,#faf9f6 84%,#d6202c 84.3%,#d6202c 87%,#102042 87.3%);color:#102042}
+footer{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;padding:26px 20px 34px;font-size:14px}footer a{text-decoration:none;margin-right:18px}
+@media(max-width:700px){.more{grid-template-columns:minmax(0,1fr)}.more a{min-height:150px}.more img{width:76px;height:76px}.more .eslogo{width:128px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPEL Manager｜プロ駅伝クラブ運営シミュレーション</title>
+<meta name="description" content="プロ駅伝リーグ「JPEL」のクラブを運営し、3部リーグから1部優勝を目指すシミュレーションゲーム。App Storeで配信中。">
+<link rel="canonical" href="https://tokinets.com/game/jpel">
+<link rel="icon" type="image/png" href="/icon.png">
+<meta property="og:title" content="JPEL Manager｜プロ駅伝クラブ運営シミュレーション">
+<meta property="og:description" content="プロ駅伝リーグ「JPEL」のクラブを運営し、3部リーグから1部優勝を目指すシミュレーションゲーム。App Storeで配信中。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tokinets.com/game/jpel">
+<meta property="og:image" content="https://tokinets.com/game/img/jpel-ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Saira+Condensed:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/game/game.css">
+<style>:root{--f:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--ink:#fff;--bg:#0b0b0e;--pn:#0b0b0e;--nv:#0b0b0e;--red:#e01530;--po:url(/game/img/jpel-poster.webp)}.btn{background:var(--red);color:#fff}.ev li:first-child>img{filter:brightness(.62)}.ev li::after{background:linear-gradient(transparent 22%,var(--nv) 80%)!important}.sns{padding-bottom:56px}
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;background:#0a1226}.hero>video{position:absolute;left:33%;top:0;width:67%;height:100%;object-fit:cover}
+.hero>i{position:absolute;inset:0;background:var(--red);clip-path:polygon(0 0,51.4% 0,37.4% 100%,0 100%)}.hero>i+i{background:var(--pn);clip-path:polygon(0 0,49.6% 0,35.6% 100%,0 100%)}
+.hero .t{position:absolute;inset:0;height:100%;display:flex;align-items:center;justify-content:space-between;gap:40px;width:min(1180px,100% - 40px);margin:auto}
+.hero .n{width:min(480px,40%)}.hero .n img{width:100%;height:auto}.hero .n p{font-weight:900;font-size:clamp(16px,1.6vw,21px);line-height:1.5;margin-top:16px}.hero .n b{display:block;font-size:clamp(25px,2.9vw,38px);font-weight:900;line-height:1.35}
+.pvb{position:relative;display:block;width:min(330px,28%);align-self:flex-end;margin-bottom:40px;aspect-ratio:16/9;border:5px solid #fff;outline:2px solid var(--nv);background:var(--th) 50%/cover;cursor:pointer;padding:0;font:900 17px/1 var(--f);color:#fff}.pvb::before{content:"";position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;background:var(--red);clip-path:polygon(14% 0,100% 0,86% 100%,0 100%)}.pvb::after{content:"";position:absolute;left:50%;top:50%;margin:-15px 0 0 -9px;border:solid transparent;border-width:15px 0 15px 25px;border-left-color:#fff}.pvb span{position:absolute;left:-5px;bottom:-5px;color:#fff;background:var(--nv);padding:11px 18px}.pvb:focus-visible{outline:4px solid #2b7fff}
+.ev{background:var(--nv);color:#fff}.ev ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.ev li{position:relative;height:min(44vw,480px);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}.ev li>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ev li::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,var(--nv) 88%)}.ev .l{position:relative;z-index:1;width:min(270px,70%);height:120px;object-fit:contain;margin-bottom:26px}
+.etc{background:var(--nv);color:#fff;text-align:center;font-weight:700;padding:22px 20px 8px;word-break:auto-phrase;text-wrap:balance}.note{background:var(--nv);color:#b9c2d3;text-align:center;font-size:13px;line-height:1.9;padding:26px 20px 44px}
+dialog{border:0;padding:0;background:#000;width:min(1180px,100vw,(100svh - 130px)*16/9);max-width:100vw;color:#fff;overflow:visible}dialog::backdrop{background:#050913ee}dialog video{width:100%;aspect-ratio:16/9}dialog button{position:absolute;right:8px;top:-54px;height:46px;padding:0 18px;background:none;border:0;color:#fff;font:700 16px/1 var(--f);cursor:pointer}
+@media(max-width:700px){.hero{height:auto;min-height:0;padding-top:min(104vw,56svh)}.hero>video{left:0;width:100%;height:min(116vw,64svh)}.hero>i{clip-path:polygon(0 calc(min(104vw,56svh) - 4px),100% calc(min(104vw,56svh) - 17vw),100% calc(min(104vw,56svh) - 14vw),0 calc(min(104vw,56svh) + 5vw))}.hero>i+i{clip-path:polygon(0 calc(min(104vw,56svh) + 3px),100% calc(min(104vw,56svh) - 14.8vw),100% 100%,0 100%)}.hero .t{position:relative;inset:auto;height:auto;flex-direction:column;gap:26px;padding:4px 0 44px}.hero .n{width:100%;padding:0;text-align:center}.hero .n p{font-size:16px;margin-top:14px}.hero .n b{font-size:27px}.pvb{width:100%;margin:0}
+.ev ul{grid-template-columns:minmax(0,1fr)}.ev li{height:calc(56vw + 92px)}.ev li>img:first-child{height:62vw}.ev li::after{background:linear-gradient(transparent 36vw,var(--nv) 60vw)}.ev .l{height:92px;margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){.hero>video{visibility:hidden}.hero{background-image:var(--po);background-size:cover}}
+.hero .btn{margin-top:22px}.ev h2{position:relative;z-index:1;font-size:clamp(21px,2.4vw,31px);line-height:1.35;text-align:center;padding:0 14px 30px}.ev h2 b{display:block;font:italic 800 clamp(76px,9.5vw,132px)/.9 "Saira Condensed",sans-serif}
+.sns{background:var(--nv);color:#fff;text-align:center;padding:30px 20px 22px}.sns p{font-weight:900;font-size:17px;margin-bottom:14px}.sns a{display:inline-flex;vertical-align:top;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;background:#fff;color:#000;margin:0 8px}
+.etc+.strip{background:var(--nv);padding-top:34px;padding-bottom:30px}.strip.y img{width:min(560px,82vw)}
+@media(max-width:700px){.hero .btn{width:100%}.ev h2{padding-bottom:18px;font-size:22px}.ev h2 b{font-size:88px}}</style>
+</head>
+<body>
+<main>
+<section class="hero"><video autoplay muted loop playsinline poster="/game/img/jpel-poster.webp" src="/game/img/jpel-loop.mp4" aria-hidden="true"></video><i></i><i></i><div class="t"><div class="n"><h1><img src="/game/img/jpel-logo.webp" alt="JPEL Manager" width="652" height="268"></h1><p>プロ駅伝クラブ運営シミュレーション<b>App Storeで配信中</b></p><a class="btn" href="https://apps.apple.com/jp/app/id6779638017">無料でダウンロード</a></div></div></section><section class="ev"><ul><li><img src="/game/img/jpel-clubs.webp" alt="" loading="lazy"><h2><b>232</b>国内外のクラブ</h2></li><li><img src="/game/img/jpel-course.webp" alt="" loading="lazy"><h2><b>25</b>地形の異なるコース</h2></li><li><img src="/game/img/jpel-runner.webp" alt="" loading="lazy"><h2><b>120</b>毎年のドラフト候補</h2></li></ul></section><p class="etc">3部リーグのクラブを選手の獲得と育成で強くして、<wbr>1部リーグ優勝を目指します。</p><div class="strip" tabindex="0" aria-label="ゲーム画面"><img src="/game/img/jpel-2.webp" alt="駅伝の中継" width="640" height="1385" loading="lazy"><img src="/game/img/jpel-3.webp" alt="ドラフト" width="640" height="1385" loading="lazy"><img src="/game/img/jpel-4.webp" alt="移籍とトレード" width="640" height="1385" loading="lazy"><img src="/game/img/jpel-5.webp" alt="昇格争い" width="640" height="1385" loading="lazy"><img src="/game/img/jpel-6.webp" alt="カード練習" width="640" height="1385" loading="lazy"><img src="/game/img/jpel-7.webp" alt="記録と日程" width="640" height="1385" loading="lazy"></div><section class="sns" aria-label="公式SNS"><p>公式SNS</p><a href="https://x.com/ekiden_spirits" target="_blank" rel="noopener" aria-label="JPEL Manager公式X"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></section>
+</main>
+<section class="more" aria-label="ほかのゲーム"><a class="me" href="/game/ekiden-spirits"><img class="eslogo" src="/game/img/es-logo.webp" alt="駅伝スピリッツ" width="1100" height="470"><span>大学駅伝シミュレーション<br>2027年春 リリース予定</span></a><a class="ms" href="/game/seishun"><img src="/game/img/seishun-icon.webp" alt="" width="256" height="256"><span><b>高校サッカー<br>青春イレブン</b>サッカー部育成シミュレーション<br>App Storeで配信中・基本無料</span></a></section>
+<footer><span><a href="/">刻音 -Tokine-</a><a href="/game">ゲーム一覧</a><a href="/privacy.html">プライバシー</a></span><span>© 2026 Tokine</span></footer>
+</body>
+</html>
