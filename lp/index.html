@@ -1,299 +1,198 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<title>LP・ホームページ制作｜刻音 -Tokine-｜AI活用で速く・きれいに</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="見た人が思わず問い合わせる、成果につながるLP・ホームページを制作します。AI活用で短納期・低コスト。スマホ対応・お問い合わせフォーム標準装備。まずは無料相談を。">
-<meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="/icon.png">
-<link rel="apple-touch-icon" href="/icon.png">
-<meta property="og:title" content="LP・ホームページ制作｜刻音 -Tokine-">
-<meta property="og:description" content="見た人が思わず問い合わせる、成果につながるLPを制作。実物サンプルあり・最短5日〜。">
-<meta property="og:image" content="https://tokinets.com/ogp.png">
-<link rel="stylesheet" href="/lp/css/style.css">
-</head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LP・ホームページ制作｜刻音 -Tokine-</title>
+<meta name="description" content="刻音のLP・ホームページ制作。載せる内容の整理から、デザイン、公開、公開後の修正まで対応します。LPは30,000円から。">
+<link rel="icon" type="image/png" href="/icon.png"><meta property="og:title" content="LP・ホームページ制作｜刻音 -Tokine-"><meta property="og:image" content="https://tokinets.com/ogp.png"><meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=Sora:wght@500;700&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light;--ink:#14110f;--sub:#5f5853;--r:#e5391a;--deep:#b8231a;--pale:#fbf1ec;--line:#ead8cf;--m:max(22px,calc(50vw - 600px));--en:"Sora","IBM Plex Sans JP",sans-serif}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 16px/1.95 "IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:#fff;overflow-x:clip;line-break:strict;word-break:auto-phrase;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,ol,figure{margin:0}ol{padding:0;list-style:none}img,video{display:block}a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid #1c6dff;outline-offset:4px}
+.w{margin-inline:var(--m)}
+.b{display:inline-flex;align-items:center;gap:18px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;line-height:1;padding:20px 22px 20px 28px;transition:background .25s,color .25s}.b svg{width:20px;transition:transform .25s}.b:hover svg{transform:translateX(5px)}.b:hover{background:var(--r)}
+.b.wb{background:#fff;color:var(--ink)}.b.wb:hover{background:var(--ink);color:#fff}
 
-<body>
-<div id="container">
+/* 上のメニュー：枠なしで絵の上に文字だけ置く */
+.gh{position:absolute;z-index:50;top:0;left:var(--m);right:var(--m);display:flex;align-items:center;gap:30px;height:96px;color:#fff}
+.gh .lo{font-weight:700;font-size:26px;letter-spacing:.12em;margin-right:auto}
+.gh nav{display:flex;gap:26px;font-size:14px;font-weight:700}.gh nav a:hover{opacity:.7}
+.gh>.b{display:none}
+.mn{display:none}
+section{scroll-margin-top:24px}
 
-<!--▼ヘッダー-->
-<header>
-<h1 id="logo"><a href="/lp" style="font-family:'Oswald',sans-serif;font-weight:700;font-size:24px;color:#323232;letter-spacing:.12em;text-decoration:none;">刻音<span style="font-size:13px;color:#b89200;margin-left:6px;">TOKINE</span></a></h1>
-<nav>
-<ul>
-<li><a href="#nayami">お悩み</a></li>
-<li><a href="#reason">選ばれる理由</a></li>
-<li><a href="#works">制作例</a></li>
-<li><a href="#plan">料金プラン</a></li>
-<li><a href="#faq">よくある質問</a></li>
-<li><a href="/contact">お問い合わせ</a></li>
-</ul>
-</nav>
-</header>
-<!--▲ヘッダー-->
+/* ファーストビュー */
+.hero{position:relative;overflow:hidden;color:#fff;height:100svh;min-height:700px;max-height:1060px;background:#fff}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hd{position:absolute;z-index:5;left:var(--m);top:clamp(120px,17svh,180px)}
+h1{font-weight:700;font-size:clamp(44px,min(5.8vw,10svh),92px);line-height:1.18;letter-spacing:-.01em}h1>span{display:block}
+h1 i{font-style:normal;display:inline-block;animation:hop .55s cubic-bezier(.3,1.6,.5,1) calc(1.15s + var(--d)*45ms) both}h1 i.s{font-size:.72em}h1 b{font-family:var(--en);font-weight:700}
+@keyframes hop{from{opacity:0;transform:translateY(-.45em)}}
+.hd>p{font-size:17px;line-height:1.95;margin:20px 0 30px;font-weight:500;text-shadow:0 1px 12px #8a120a55}
+.hd .b{background:#fff;color:var(--ink)}.hd .b:hover{background:var(--ink);color:#fff}
+.stage{--W:max(100vw,177.78svh);position:absolute;z-index:3;left:50%;bottom:0;width:var(--W);margin-left:calc(var(--W)*-.5);aspect-ratio:16/9}
+.stage .bg{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;animation:fd 1.1s .75s both}.stage>*:not(.bg){animation:fd .7s 1.1s both}@keyframes fd{from{opacity:0}}
+.stage .sh{height:4.2%;background:radial-gradient(50% 50% at 50% 50%,#240403f0 0,#24040399 45%,#24040300 100%)}
+.stage>*{position:absolute;height:auto;max-width:none}.lap>img:first-child{width:100%}.lap .v{position:absolute;left:14.7%;top:4%;width:74%;height:53.6%;object-fit:cover}
 
-<!--▼メイン画像-->
-<div id="mainimg">
-<div>
-<div class="text">
-<p>見た人が、思わず問い合わせる。<br>
-成果につながるLPを、<br>
-AIの力で速く・きれいに。</p>
-</div>
-<div class="btn">
-<p><a href="/contact"><i class="fa-regular fa-envelope"></i>無料で相談する</a></p>
-<p><a href="#works"><i class="fa-regular fa-image"></i>制作例を見る</a></p>
-</div>
-</div>
-</div>
-<!--▲メイン画像-->
+/* 帯と見出し */
+.bd{padding:clamp(90px,9vw,140px) 0;position:relative}
+.red{background:var(--r);color:#fff}.deep{background:var(--deep);color:#fff}
+.sh{text-align:center;margin-bottom:clamp(44px,5vw,72px)}
+.lb{font:700 15px/1 var(--en);letter-spacing:.16em;color:var(--r)}.red .lb,.deep .lb{color:#ffd0bd}
+.sh h2{font-weight:700;font-size:clamp(34px,3.8vw,52px);line-height:1.35;margin-top:14px;letter-spacing:.02em}
+.sb{font-weight:500;font-size:clamp(16px,1.3vw,18px);margin:14px auto 0;max-width:40em}
+.cn{text-align:center;margin-top:30px;font-weight:500}.cc{text-align:center;margin-top:clamp(50px,5vw,72px)}
 
+/* サービス */
+.c3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.c3 article{background:#fff;color:var(--ink);padding:36px clamp(24px,2.6vw,36px) 40px;text-align:center}
+.c3 img{height:120px;width:auto;margin:0 auto 22px}
+.c3 h3{color:var(--r);font-weight:700;font-size:23px;line-height:1.45;margin-bottom:16px}.c3 p{text-align:left}
+
+/* 大切にしていること */
+.pl{display:grid;gap:44px}
+.pl article{position:relative;background:#fff;color:var(--ink);width:min(100%,640px);padding:clamp(34px,3.4vw,48px) clamp(26px,3.4vw,48px)}
+.pl article:nth-child(2){margin-left:auto}
+.pl b{position:absolute;right:28px;top:14px;font:700 clamp(56px,6vw,84px)/1 var(--en);color:#f6d3c6;letter-spacing:-.04em}
+.pl h3{position:relative;font-weight:700;font-size:clamp(22px,2vw,27px);line-height:1.5;color:var(--r);margin-bottom:16px;padding-right:90px}
+.pk{position:absolute;bottom:0;height:clamp(200px,20vw,280px);width:auto}.pk.r{left:calc(100% + 40px)}.pk.l{right:calc(100% + 40px)}
+
+/* 制作実績 */
+#works h3{font-weight:700;font-size:22px;line-height:1.45}.tg{font-size:14px;font-weight:700;color:var(--r);margin-top:18px}
+#works figure{overflow:hidden;position:relative;background:#111;aspect-ratio:40/21}#works figure img,#works video{width:100%;height:100%;object-fit:cover;transition:scale .4s}#works a:hover figure img,#works a:hover video{scale:1.04}
+.big{display:grid;grid-template-columns:1.9fr 1fr;gap:clamp(24px,3.4vw,48px);align-items:end}.big h3{font-size:clamp(30px,3vw,42px)!important;margin-top:4px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.4vw,34px);margin-top:clamp(50px,5vw,72px)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.4vw,34px);margin-top:clamp(50px,5vw,72px)}
+#works figure.sp{aspect-ratio:16/9;background:#eee}.big.wide{margin-top:clamp(50px,5vw,72px)}#works .big.wide figure.sp{aspect-ratio:40/21}
+
+/* 刻音について */
+.ab{background:var(--pale)}
+.ab2{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(30px,5vw,80px);align-items:center}
+.ab .ld{font-weight:700;font-size:clamp(24px,2.3vw,32px);line-height:1.5;margin-bottom:22px;color:var(--r)}.ab2 p+p{margin-top:16px}
+.art{position:relative;aspect-ratio:5/4}.art .sq{position:absolute;left:8%;top:10%;width:62%;height:62%;background:var(--r)}.art img{position:absolute;left:0;bottom:16%;width:96%}.art .cp{left:auto;right:4%;bottom:0;width:auto;height:78%}
+
+/* 流れ */
+.fw{max-width:860px;margin:auto;position:relative}
+.fw li{position:relative;padding:0 0 46px 96px;counter-increment:f}.fw li:last-child{padding-bottom:0}
+.fw li::before{content:counter(f,decimal-leading-zero);position:absolute;left:0;top:0;width:64px;height:64px;display:grid;place-items:center;background:var(--r);color:#fff;font:700 22px/1 var(--en)}
+.fw li:not(:last-child)::after{content:"";position:absolute;left:31px;top:76px;bottom:12px;border-left:2px dotted #e8a38f}
+.fw h3{font-weight:700;font-size:23px;line-height:1.5;padding-top:12px;margin-bottom:6px}
+.fw{counter-reset:f}
+
+/* 料金 */
+.pr{padding-top:0}
+.pb{max-width:940px;margin:0 auto;border:2px solid var(--r)}.pb+.pb{margin-top:34px}
+.pb h3{background:var(--r);color:#fff;font-weight:700;font-size:20px;padding:16px 28px}
+.pb dl{padding:8px 28px 0}.pb dl div{display:flex;justify-content:space-between;align-items:baseline;gap:6px 20px;border-bottom:1px solid var(--line);padding:18px 0}
+.pb dt{font-weight:700;font-size:18px}.pb dd{font-weight:700;white-space:nowrap}.pb dd b{font:700 clamp(30px,3vw,42px)/1 var(--en);letter-spacing:-.03em;margin-right:4px;color:var(--r)}
+.nt{color:var(--sub);font-size:15px;line-height:1.85}.pb .nt{padding:18px 28px 24px}
+
+/* 家庭教師 */
+.tu{background:var(--pale)}
+.tu2{display:grid;grid-template-columns:1fr 1.25fr;gap:22px}.tu2>div{background:#fff;padding:clamp(30px,3.4vw,46px)}
+.tu2 h3{font-weight:700;font-size:22px;color:var(--r);margin-bottom:10px}.tu2 p+p{margin-top:14px}
+.pz{font-weight:700;margin-bottom:14px}.pz b{font:700 clamp(50px,5vw,72px)/1 var(--en);letter-spacing:-.04em;margin-right:6px}
+
+/* お問い合わせ */
+.ct{overflow:hidden}.ct .w{position:relative;z-index:2}
+.fb{background:#fff;color:var(--ink);max-width:820px;margin:auto;padding:clamp(34px,4.4vw,64px)}
+.fm .f{padding-bottom:34px}.f>label{display:block;font-weight:700}
+.f input:not([type=checkbox]),.f textarea{width:100%;font:inherit;color:inherit;background:none;border:0;border-bottom:1.5px solid var(--ink);padding:10px 0;display:block}.f textarea{resize:vertical}.f input:focus,.f textarea:focus{outline:0;border-color:var(--r);box-shadow:0 1.5px 0 var(--r)}
+button.b{border:0;cursor:pointer;font-family:inherit;background:var(--r)}button.b:hover{background:var(--ink)}button.b:disabled{opacity:.5}#formStatus{margin-top:18px;font-weight:700;color:var(--r)}#formStatus:empty{display:none}.fm .nt{margin-top:22px}.ul{text-decoration:underline;text-underline-offset:4px}
+.lf{position:absolute;right:calc(var(--m) - 30px);bottom:0;height:min(30vw,330px);z-index:1}
+
+/* 下の帯 */
+.ft{background:var(--ink);color:#fff;padding:56px 0 40px;font-size:13px}.ft .lo{font-weight:700;font-size:24px;letter-spacing:.12em}
+.fl{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:14px;font-weight:500;margin:22px 0 26px}.fl a:hover{color:#ffb39c}
+
+/* 規約のページ */
+.pg[hidden]{display:none}
+.lh{background:var(--r) url(/img/town.webp) 50% 78%/cover;color:#fff;padding:170px 0 64px}.lh .lb{color:#ffd0bd}.lh h1{font-size:clamp(30px,3.4vw,46px);margin:14px 0 6px}.lh p{font-weight:500}
+.lb2{padding:clamp(60px,6vw,96px) 0}
+.lgl{max-width:820px;margin-inline:auto;padding-inline:22px}.lgl h2{font-weight:700;font-size:23px;line-height:1.5;margin:52px 0 12px}.lgl h3{font-weight:700;font-size:18px;margin:26px 0 4px}.lgl p+p{margin-top:14px}.lgl ul{margin:8px 0}.lgl a{text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}.lgl .box{background:var(--pale);border-left:3px solid var(--r);padding:22px 26px;margin:26px 0}.lgl>h2:first-child{margin-top:0}
+
+@media(max-width:1180px){.gh nav{display:none}.mn{display:block;position:relative}.mn summary{list-style:none;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}.mn summary span,.mn summary span::before,.mn summary span::after{display:block;width:26px;height:2px;background:#fff;position:relative;transition:transform .25s,background .25s}.mn summary span::before,.mn summary span::after{content:"";position:absolute;left:0}.mn summary span::before{top:-8px}.mn summary span::after{top:8px}.mn[open] summary span{background:transparent}.mn[open] summary span::before{transform:translateY(8px) rotate(45deg)}.mn[open] summary span::after{transform:translateY(-8px) rotate(-45deg)}.mn summary::-webkit-details-marker{display:none}.mn div{position:absolute;right:0;top:48px;color:var(--ink);width:min(300px,86vw);background:#fff;padding:10px 26px;box-shadow:0 18px 60px #3a0a0466}.mn div a{display:block;padding:15px 0;font-size:16px;font-weight:700}.mn div a+a{border-top:1px solid var(--line)}
+.pk{display:none}.pl article{width:100%}}
+@media(max-width:860px){.gh{height:72px}.gh .lo{font-size:23px}
+.hd{top:100px;right:var(--m)}h1{font-size:clamp(38px,11.2vw,62px)}.hd>p{font-size:15.5px}.hd>p br{display:none}
+.stage{--W:max(232vw,108svh);margin-left:calc(var(--W)*-.695)}.stage .bg{-webkit-mask:linear-gradient(transparent 3%,#000 34%);mask:linear-gradient(transparent 3%,#000 34%)}
+.c3,.g3,.g2,.big,.ab2,.tu2{grid-template-columns:1fr}.big h3{margin-top:0}.c3 img{height:100px}
+.fw li{padding-left:72px}.fw li::before{width:50px;height:50px;font-size:18px}.fw li:not(:last-child)::after{left:24px;top:60px}.fw h3{padding-top:6px;font-size:20px}
+.pb dl,.pb h3{padding-inline:20px}.pb .nt{padding:16px 20px 22px}.pb dl div{flex-wrap:wrap}.pb dd{margin-left:auto}.pb dt{font-size:16px}
+.ct{padding-bottom:300px}.lf{height:250px;right:16px}.lh{padding-top:130px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}h1 i{animation:none}}
+
+.lph{position:relative;overflow:hidden;color:#fff;background:var(--r) url(/img/town.webp) 50% 80%/cover;padding:180px 0 0}
+.lph::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#c9241bf0 0,#c9241bc0 40%,#c9241b00 75%)}
+.lph .w{position:relative;z-index:2;display:grid;grid-template-columns:1fr .9fr;gap:40px;align-items:end}
+.lph h1{font-size:clamp(34px,4.2vw,60px);line-height:1.3;white-space:nowrap}.lph .lb{color:#ffd0bd}
+.lph p.s{font-weight:500;font-size:17px;margin:22px 0 32px;max-width:28em}.lph .b{background:#fff;color:var(--ink);margin-bottom:clamp(60px,7vw,110px)}.lph .b:hover{background:var(--ink);color:#fff}
+.lph img{width:100%;max-width:560px;margin-left:auto;filter:drop-shadow(0 30px 40px #4a0a0466)}
+.lp2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:start;max-width:1000px;margin:auto}
+.lp2 h3{font-weight:700;font-size:23px;line-height:1.5;color:var(--r);margin-bottom:12px}.lp2 p+h3{margin-top:34px}
+.pb .rw2{display:grid;grid-template-columns:1fr auto;gap:2px 24px;align-items:baseline;border-bottom:1px solid var(--line);padding:18px 0}
+.pb .rw2 small{grid-column:1/-1;color:var(--sub);font-size:14px;font-weight:500}.pb .rw2 dt{font-weight:700;font-size:18px}.pb .rw2 dd{font-weight:700;white-space:nowrap}.pb .rw2 dd b{font:700 clamp(30px,3vw,42px)/1 var(--en);letter-spacing:-.03em;margin-right:4px;color:var(--r)}
+.fq2{max-width:860px;margin:auto}.fq2 details{border-top:1px solid var(--line)}.fq2 details:last-child{border-bottom:1px solid var(--line)}
+.fq2 summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-weight:700;font-size:18px;line-height:1.6}.fq2 summary::-webkit-details-marker{display:none}
+.fq2 summary::after{content:"";flex:none;width:15px;height:15px;margin-top:7px;background:linear-gradient(var(--r),var(--r)) 50%/100% 2px no-repeat,linear-gradient(var(--r),var(--r)) 50%/2px 100% no-repeat}.fq2 [open] summary::after{background-size:100% 2px,0 0}
+.fq2 details p{padding:0 0 26px}
+@media(max-width:860px){.lph h1{white-space:normal;font-size:38px}.lph{padding-top:120px}.lph::before{background:linear-gradient(#c9241bf0 0,#c9241bd0 55%,#c9241b30 100%)}.lph .w{grid-template-columns:1fr}.lph .b{margin-bottom:0}.lph img{max-width:none;margin-top:10px}
+.lp2{grid-template-columns:1fr}.pb .rw2{grid-template-columns:1fr}}
+</style></head><body>
+<header class="gh"><a href="/#top" class="lo">刻音</a><nav aria-label="メニュー"><a href="/#services">サービス</a><a href="/#policy">大切にしていること</a><a href="/#works">制作実績</a><a href="/#about">刻音について</a><a href="/#flow">流れ</a><a href="/#price">料金</a><a href="/#tutor">家庭教師</a><a href="https://tokinets.com/game">ゲーム</a></nav><a class="b" href="/#contact">無料で相談する<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><details class="mn"><summary aria-label="メニュー"><span></span></summary><div><a href="/#top">トップ</a><a href="/#services">サービス</a><a href="/#policy">大切にしていること</a><a href="/#works">制作実績</a><a href="/#about">刻音について</a><a href="/#flow">流れ</a><a href="/#price">料金</a><a href="/#tutor">家庭教師</a><a href="https://tokinets.com/game">ゲーム</a><a href="/#contact">お問い合わせ</a></div></details></header>
 <main>
+<section class="lph"><div class="w"><div><p class="lb">WEB</p><h1>LP・ホームページ制作</h1>
+<p class="s">載せる内容の整理から、デザイン、公開、公開後の修正まで対応します。1ページのLPは、素材がそろっていれば最短5日で納品できます。</p><a class="b" href="#contact">無料で相談する<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
+<img src="/img/pc-web.webp" alt=""></div></section>
 
-<!--▼こんなお悩みありませんか？-->
-<section class="bg1 bg-pattern1 arrow" id="nayami">
-<h2 class="c">こんなお悩みありませんか？<span>Do you have any of these problems?</span></h2>
-<div class="list-grid1">
+<section class="bd"><div class="w"><div class="sh"><p class="lb">HOW WE WORK</p><h2>制作の進め方</h2></div>
+<div class="lp2"><div><h3>載せる内容が決まっていなくても</h3><p>何を載せればいいか決まっていない段階から、一緒に整理します。写真や文章がない場合は、使える素材のご提案や文章づくりのお手伝いをします。</p>
+<h3>スマホとPCの両方に対応</h3><p>どの画面でも崩れずに見られるように作り、お問い合わせフォームも付けます。</p></div>
+<div><h3>公開したあとも</h3><p>公開の作業まで行い、そのあとの修正もプランに応じてお引き受けします。AIチャットボットやLINE公式アカウントとのつなぎこみ、継続的な更新のご相談にも対応します。</p>
+<h3>お支払い</h3><p>お支払いの方法はご相談のうえで決めます。ココナラを通したお取引にも対応しています。</p></div></div>
+</div></section>
 
-<div class="list bg-black up">
-<figure class="icon"><img src="/lp/images/icon1.png" alt=""></figure>
-<h4 class="kazari"><span class="color-check">問い合わせが来ない</span></h4>
-<p>ホームページはあるのに、まったく反応がない。せっかく作ったのに、お客様の行動につながっていない気がする。</p>
-<span class="num">01</span>
-</div>
+<section class="bd ab" id="works"><div class="w"><div class="sh"><p class="lb">WORKS</p><h2>制作実績</h2><p class="sb">実際に開いて触れる見本です。</p></div>
+<div class="g2" style="margin-top:0">
+<a href="/samples/cafe"><figure><img src="/img/w-cafe.webp" alt="こもれび珈琲" loading="lazy"></figure><p class="tg">ホームページ／制作見本</p><h3>こもれび珈琲</h3></a>
+<a href="/samples/cosme"><figure><img src="/img/w-cosme.webp" alt="AURA NOURISH" loading="lazy"></figure><p class="tg">LP／制作見本</p><h3>AURA NOURISH</h3></a>
+</div></div></section>
 
-<div class="list bg-black up">
-<figure class="icon"><img src="/lp/images/icon2.png" alt=""></figure>
-<h4 class="kazari">何を載せればいいか<span class="color-check">分からない</span></h4>
-<p>伝えたいことが多すぎて、結局まとまらない。どう見せれば問い合わせや予約につながるのか分からない。</p>
-<span class="num">02</span>
-</div>
+<section class="bd" id="price"><div class="w"><div class="sh"><p class="lb">PRICE</p><h2>料金</h2><p class="sb">金額はすべて税込です。内容に応じてお見積もりします。</p></div>
+<div class="pb"><h3>LP・ホームページ制作</h3><dl>
+<div class="rw2"><dt>LP 1ページ</dt><dd><b>30,000</b>円から</dd><small>公開後の修正1回／納期は最短5日から</small></div>
+<div class="rw2"><dt>ホームページ 3〜5ページ</dt><dd><b>80,000</b>円から</dd><small>公開後の修正2回／納期は7〜14日ほど／AIチャットはオプション</small></div>
+<div class="rw2"><dt>ホームページ一式とAIチャット</dt><dd><b>150,000</b>円から</dd><small>期間内の修正は何度でも／納期はご相談</small></div>
+</dl><p class="nt">どのプランもスマホとPCの両方に対応し、お問い合わせフォームが付きます。</p></div>
+</div></section>
 
-<div class="list bg-black up">
-<figure class="icon"><img src="/lp/images/icon3.png" alt=""></figure>
-<h4 class="kazari">制作会社は<span class="color-check">高い・遅い</span></h4>
-<p>見積もりが高額で、納期も長い。あとから追加費用を請求されるのも不安で、なかなか踏み出せない。</p>
-<span class="num">03</span>
-</div>
+<section class="bd tu" id="flow"><div class="w"><div class="sh"><p class="lb">FLOW</p><h2>ご依頼の流れ</h2><p class="sb">ご相談は無料です。「こういうことも頼める？」というご相談からお受けしています。</p></div>
+<ol class="fw">
+<li><h3>ご相談とお見積もり</h3><p>目的とご要望を伺い、料金と納期をお出しします。</p></li>
+<li><h3>構成とデザイン</h3><p>載せる内容を一緒に整理し、スマホとPCのデザイン案をお見せします。</p></li>
+<li><h3>制作と確認</h3><p>決まったデザインで作り、途中で実物を見ていただきながら直します。</p></li>
+<li><h3>公開とその後</h3><p>公開の作業まで行います。公開後の調整や、AIチャット・LINEとのつなぎこみのご相談にも対応します。</p></li>
+</ol></div></section>
 
-</div>
-</section>
-<!--▲こんなお悩みありませんか？-->
+<section class="bd"><div class="w"><div class="sh"><p class="lb">FAQ</p><h2>よくあるご質問</h2></div>
+<div class="fq2">
+<details><summary>本当に5日で作れますか</summary><p>1ページのLPで、写真や文章がそろっていれば、最短5日で納品できます。内容によって変わるので、まずはご相談ください。</p></details>
+<details><summary>写真や文章がなくても頼めますか</summary><p>頼めます。載せる内容の整理からお手伝いし、文章づくりや、使える写真のご提案もします。</p></details>
+<details><summary>公開したあとに直してもらえますか</summary><p>プランに応じた回数まで、公開後の修正に対応します。継続的な更新や保守のご相談もお受けします。</p></details>
+</div></div></section>
 
-<!--▼刻音が解決します-->
-<section class="bg-primary-color" id="reason">
-<div class="c">
-<h2 class="inline-block relative">
-その悩み、刻音が解決します。
-<div><img src="/lp/images/onayami.png" alt="そのお悩み"></div>
-</h2>
-</div>
-<div class="list-grid1">
-
-<div class="list up">
-<figure class="icon"><img src="/lp/images/icon1.png" alt=""></figure>
-<h4><span class="marker">AI活用で 速い・低コスト</span></h4>
-<p>最新のAIを駆使し、企画から実装までを高速化。従来より短納期・低価格を実現します。LPは最短5日〜、30,000円〜。</p>
-<span class="num">01</span>
-</div>
-
-<div class="list up">
-<figure class="icon"><img src="/lp/images/icon2.png" alt=""></figure>
-<h4><span class="marker">スマホ対応・フォーム標準</span></h4>
-<p>スマホでもPCでも美しく表示。お問い合わせフォームも標準装備。「見て終わり」でなく、問い合わせにつながる設計に。</p>
-<span class="num">02</span>
-</div>
-
-<div class="list up">
-<figure class="icon"><img src="/lp/images/icon3.png" alt=""></figure>
-<h4><span class="marker">企画から公開まで一貫</span></h4>
-<p>掲載内容の相談から、デザイン・実装・公開、納品後の修正まで一人の担当が一貫対応。丸投げでOKです。</p>
-<span class="num">03</span>
-</div>
-
-</div>
-</section>
-<!--▲刻音が解決します-->
-
-<!--▼制作例-->
-<section id="works">
-<h2 class="bg-slideup">
-<div class="image">
-<div class="en-text">Works</div>
-<div class="jp-text">制作例</div>
-</div>
-</h2>
-<p class="c" style="margin-bottom:40px;">実際に触れるサンプルをご用意しました。クリックでご覧いただけます。</p>
-
-<div class="list-grid-simple">
-<div class="list"><a href="/samples/cafe" target="_blank" rel="noopener"><figure><img src="/images/samples/cafe-overview.png" alt="カフェLP（飲食店）" style="aspect-ratio:600/900;object-fit:cover;width:100%"></figure><h4 class="c">カフェLP（来店促進）</h4></a></div>
-<div class="list"><a href="/samples/cosme" target="_blank" rel="noopener"><figure><img src="/images/samples/cosme-overview.png" alt="美容液 通販LP（D2C）" style="aspect-ratio:600/900;object-fit:cover;width:100%"></figure><h4 class="c">美容液 通販LP（D2C・商品販売）</h4></a></div>
-</div>
-</section>
-<!--▲制作例-->
-
-<!--▼料金プラン-->
-<section class="bg1 bg-pattern1" id="plan">
-<h2 class="c">料金プラン<span>Price Plans</span></h2>
-<div class="scroll">
-<table class="ta1 plan blur">
-<tr>
-<th>&nbsp;</th>
-<th><i class="fa-solid fa-crown"></i>ライト<span><span class="small">￥</span>30,000<span class="small">〜</span></span></th>
-<th><i class="fa-solid fa-crown"></i>スタンダード<span><span class="small">￥</span>80,000<span class="small">〜</span></span><span class="osusume">おすすめ</span></th>
-<th><i class="fa-solid fa-crown"></i>プレミアム<span><span class="small">￥</span>150,000<span class="small">〜</span></span></th>
-</tr>
-<tr><td>内容</td><td>LP 1ページ</td><td>HP 3〜5ページ</td><td>HP一式＋AIチャット</td></tr>
-<tr><td>スマホ・PC対応</td><td>○</td><td>○</td><td>○</td></tr>
-<tr><td>お問い合わせフォーム</td><td>○</td><td>○</td><td>○</td></tr>
-<tr><td>AIチャット組み込み</td><td>−</td><td>オプション</td><td>○</td></tr>
-<tr><td>公開後の修正</td><td>1回</td><td>2回</td><td>期間内 何度でも</td></tr>
-<tr><td>納期の目安</td><td>最短5日〜</td><td>7〜14日</td><td>要相談</td></tr>
-</table>
-</div>
-<p class="c" style="margin-top:24px;font-size:13px;color:#666;">※税込・目安です。要件に応じてお見積もりします。</p>
-</section>
-<!--▲料金プラン-->
-
-<!--▼よくある質問-->
-<section class="bg-primary-color" id="faq">
-<div class="c2">
-<div class="title"><h2>よくある質問<span>FAQ</span></h2></div>
-<div class="text">
-<dl class="faq">
-<dt class="openclose">本当に最短5日で作れますか？</dt>
-<dd>内容によりますが、1ページのLPで素材が揃っていれば最短5日での納品が可能です。まずはご相談ください。</dd>
-<dt class="openclose">写真や文章がないのですが大丈夫？</dt>
-<dd>はい。掲載内容の整理からお手伝いします。文章作成のサポートや、フリー素材・AI生成画像のご提案も可能です。</dd>
-<dt class="openclose">公開後の修正もお願いできますか？</dt>
-<dd>もちろんです。プランに応じて公開後の修正に対応します。継続的な更新や保守のご相談も承ります。</dd>
-<dt class="openclose">支払い方法は？</dt>
-<dd>ご相談のうえ決定します。ココナラ経由でのお取引にも対応可能です。</dd>
-</dl>
-</div>
-</div>
-</section>
-<!--▲よくある質問-->
-
-<!--▼制作の流れ-->
-<section class="bg2 bg-pattern2" id="flow">
-<h2 class="c">制作の流れ<span>Production Flow</span></h2>
-<div class="list-normal1 flow">
-
-<div class="list up">
-<div class="text">
-<h4><i class="fa-solid fa-ear-listen"></i>ご相談・お見積もり</h4>
-<p>ご要望や目的をお伺いし、料金と納期を明確にご提示します。「こんなこと頼める？」の一言からでOK。相談は無料です。</p>
-</div>
-</div>
-
-<div class="list up">
-<div class="text">
-<h4><i class="fa-solid fa-palette"></i>構成・デザイン</h4>
-<p>掲載内容を一緒に整理し、スマホ・PC両対応のデザイン案をご提案。AIも活用しながら、魅力が伝わる形に仕上げます。</p>
-</div>
-</div>
-
-<div class="list up">
-<div class="text">
-<h4><i class="fa-solid fa-code"></i>制作・ご確認</h4>
-<p>確定したデザインを実装します。表示速度やスマホ対応も徹底。途中で実物をご確認いただき、修正対応します。</p>
-</div>
-</div>
-
-<div class="list up">
-<div class="text">
-<h4><i class="fa-solid fa-globe"></i>公開・サポート</h4>
-<p>公開作業まで対応します。納品後の調整や、AIチャット・LINE連携などの追加のご相談にも応じます。</p>
-</div>
-</div>
-
-</div>
-</section>
-<!--▲制作の流れ-->
-
-<!--▼お問い合わせ-->
-<section class="padding0">
-<h2 class="dn">お問い合わせ</h2>
-<div class="list-c2">
-<div class="list image1">
-<div class="text">
-<h4><span class="sub-text">まずは無料相談から</span><span class="main-text">Contact</span></h4>
-<p class="btn1"><a href="/contact">お問い合わせフォーム</a></p>
-</div>
-</div>
-<div class="list image2">
-<div class="text">
-<h4><span class="sub-text">実際に触れる</span><span class="main-text">Works</span></h4>
-<p class="btn1"><a href="#works">制作例を見る</a></p>
-</div>
-</div>
-</div>
-</section>
-<!--▲お問い合わせ-->
-
+<section class="bd red ct" id="contact"><div class="w"><div class="sh"><p class="lb">CONTACT</p><h2>お問い合わせ</h2><p class="sb">ページ数や載せる内容が決まっていない段階でも構いません。</p></div>
+<div class="fb"><form class="fm" id="contactForm">
+<input type="hidden" name="access_key" value="485b122d-bb9d-4305-9f80-c2aed1db030d"><input type="hidden" name="subject" value="【tokinets.com】お問い合わせ"><input type="hidden" name="from_name" value="刻音 お問い合わせフォーム"><input type="checkbox" name="botcheck" hidden tabindex="-1" aria-hidden="true">
+<div class="f"><label for="name">お名前</label><input id="name" name="name" required autocomplete="name"></div>
+<div class="f"><label for="company">会社名（任意）</label><input id="company" name="会社名" autocomplete="organization"></div>
+<div class="f"><label for="email">メールアドレス</label><input id="email" type="email" name="email" required autocomplete="email"></div>
+<div class="f"><label for="message">ご相談の内容</label><textarea id="message" name="message" required rows="7"></textarea></div>
+<button class="b" type="submit">送信する<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><p id="formStatus" role="status"></p>
+<p class="nt">メールでのご連絡は <a class="ul" href="mailto:official@tokinets.com">official@tokinets.com</a> へお願いします。</p>
+</form></div></div><img src="/img/lift.webp" alt="" class="lf"></section>
 </main>
-
-<!--▼フッター-->
-<footer>
-<div>
-<p class="logo" style="font-family:'Oswald',sans-serif;font-weight:700;font-size:22px;letter-spacing:.12em;">刻音 TOKINE</p>
-<p>制作スタジオ 刻音 -Tokine-<br>
-official@tokinets.com</p>
-<small>Copyright&copy; Tokine All Rights Reserved.</small>
-</div>
-<div>
-<ul>
-<li><a href="#nayami">お悩み</a></li>
-<li><a href="#reason">選ばれる理由</a></li>
-<li><a href="#works">制作例</a></li>
-<li><a href="#plan">料金プラン</a></li>
-<li><a href="#faq">よくある質問</a></li>
-<li><a href="/contact">お問い合わせ</a></li>
-</ul>
-<ul>
-<li><a href="https://tokinets.com">刻音トップ</a></li>
-<li><a href="/services">サービス一覧</a></li>
-<li><a href="/works">作品</a></li>
-</ul>
-</div>
-</footer>
-<!--▲フッター-->
-
-<!--テンプレートの著作。削除しないで下さい。-->
-<span class="pr"><a href="https://template-party.com/" target="_blank">《Web Design:Template-Party》</a></span>
-
-</div>
-<!--/#container-->
-
-<!--ローディング-->
-<div id="loading">
-<div class="progress-container"><div class="progress-bar"></div></div>
-</div>
-
-<!--ハンバーガー-->
-<div id="menubar_hdr"><span></span><span></span><span></span></div>
-
-<!--開閉ブロック-->
-<div id="menubar">
-<p class="logo" style="font-family:'Oswald',sans-serif;font-weight:700;font-size:20px;letter-spacing:.1em;color:#fff;">刻音 TOKINE</p>
-<nav>
-<ul>
-<li><a href="/lp">ホーム</a></li>
-<li><a href="#nayami">お悩み</a></li>
-<li><a href="#reason">選ばれる理由</a></li>
-<li><a href="#works">制作例</a></li>
-<li><a href="#plan">料金プラン</a></li>
-<li><a href="#faq">よくある質問</a></li>
-<li><a href="/contact">お問い合わせ</a></li>
-</ul>
-</nav>
-</div>
-
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/protonet-jquery.inview/1.1.2/jquery.inview.min.js"></script>
-<script src="/lp/js/jquery.inview_set.js"></script>
-<script src="/lp/js/main.js"></script>
-</body>
-</html>
+<footer class="ft"><div class="w"><a href="/#top" class="lo">刻音</a><div class="fl"><a href="/#services">サービス</a><a href="/#policy">大切にしていること</a><a href="/#works">制作実績</a><a href="/#about">刻音について</a><a href="/#flow">流れ</a><a href="/#price">料金</a><a href="/#tutor">家庭教師</a><a href="https://tokinets.com/game">ゲーム</a><a href="/#contact">お問い合わせ</a><a href="/#privacy">プライバシーポリシー</a><a href="/#terms">利用規約</a></div><p>© 2026 刻音 -Tokine-</p></div></footer>
+<script>document.addEventListener('click',e=>document.querySelectorAll('.mn[open]').forEach(m=>{if(!m.contains(e.target)||e.target.closest('.mn div a'))m.open=false}));
+{const form=document.getElementById('contactForm');if(form){form.querySelector('[name=subject]').value='【tokinets.com】LP・ホームページ制作のお問い合わせ';form.addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('formStatus');if(window.PREVIEW){s.textContent='見本のため、送信はされません。';return}
+const b=form.querySelector('button[type=submit]'),fd=new FormData(form);b.disabled=true;s.textContent='';try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',body:fd}),j=await r.json();if(!j.success)throw 0;form.reset();s.textContent='お問い合わせを受け付けました。内容を確認のうえ、メールでご連絡します。'}catch(_){s.textContent='送信に失敗しました。お手数ですが official@tokinets.com までご連絡ください。'}finally{b.disabled=false}})}}</script></body></html>
