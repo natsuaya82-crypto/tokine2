@@ -19,6 +19,11 @@
       "permanent": true
     },
     {
+      "source": "/ryokan",
+      "destination": "/#ryokan",
+      "permanent": true
+    },
+    {
       "source": "/contact",
       "destination": "/#contact",
       "permanent": true
