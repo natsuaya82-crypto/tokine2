@@ -1,0 +1,99 @@
+/* 角は丸めない。スマホは下のタブ、PCは左のメニュー。 */
+:root {
+  --ink: #1f2421;
+  --sub: #5d6660;
+  --line: #d5dad6;
+  --green: #2f5d46;
+  --bg: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
+  line-height: 1.7;
+}
+
+.main {
+  padding: 24px 20px calc(88px + env(safe-area-inset-bottom));
+}
+
+.inn {
+  margin: 0;
+  color: var(--sub);
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+
+.nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.nav button {
+  min-height: 56px;
+  padding: 4px 2px;
+  border: 0;
+  border-top: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--sub);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.nav button[aria-current='page'] {
+  border-top-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .app {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    min-height: 100vh;
+  }
+
+  .nav {
+    position: static;
+    display: block;
+    padding: 24px 0;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .nav button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 20px;
+    border-top: 0;
+    border-left: 3px solid transparent;
+    font-size: 15px;
+    text-align: left;
+  }
+
+  .nav button[aria-current='page'] {
+    border-left-color: var(--green);
+  }
+
+  .main {
+    padding: 32px 40px;
+  }
+}
