@@ -155,23 +155,89 @@ select {
   background: var(--check);
 }
 
-/* 宿泊台帳 */
-.filter {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  margin-bottom: 16px;
+/* 届いた予約：原文と読み取り結果を並べる */
+.reading {
+  display: grid;
+  gap: 24px;
+  margin: 16px 0 24px;
 }
 
-.filter label {
+.reading h2 {
+  margin-bottom: 8px;
+}
+
+.original {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--head);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.result {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.result div {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.result dt {
+  color: var(--sub);
   font-size: 14px;
 }
 
-.filter input {
-  display: block;
-  width: 170px;
+.result dd {
+  margin: 0;
 }
 
+.result .check {
+  background: var(--check);
+}
+
+.result .check dt {
+  color: var(--ink);
+}
+
+.change {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+/* 調理場の食事表 */
+.care {
+  max-width: 720px;
+  margin: 8px 0 32px;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+  list-style: none;
+}
+
+.care li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.care strong {
+  display: block;
+  font-size: 20px;
+}
+
+/* 表 */
 .sheet {
   max-width: 100%;
   margin: 8px 0;
@@ -212,7 +278,7 @@ select {
   border-bottom: 0;
 }
 
-/* 横に動かしても、部屋と代表者は左に残す */
+/* 横に動かしても、左の2列は残す */
 .sheet tr > :nth-child(1),
 .sheet tr > :nth-child(2) {
   position: sticky;
@@ -230,25 +296,18 @@ select {
   border-right-color: #a9b2ac;
 }
 
-.sheet tbody tr {
-  cursor: pointer;
-}
-
-.sheet tbody tr:hover td {
-  background: #f2f7f4;
-}
-
 .sheet td.number {
   text-align: right;
-}
-
-.sheet tbody tr.duplicate td {
-  background: var(--red-bg);
 }
 
 .sheet tbody tr td.check {
   background: var(--check);
   font-weight: 700;
+}
+
+.sheet td.long {
+  min-width: 320px;
+  white-space: normal;
 }
 
 .row-button {
@@ -258,13 +317,8 @@ select {
   background: none;
   color: inherit;
   font: inherit;
+  text-decoration: underline;
   cursor: pointer;
-}
-
-.duplicate-note {
-  display: block;
-  color: var(--red);
-  font-size: 13px;
 }
 
 /* 予約を直す画面。スマホは全面、PCは右側に出す。 */
@@ -442,8 +496,33 @@ select {
     padding: 32px 40px;
   }
 
+  .reading {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+
   .dialog {
     width: 560px;
     margin-left: auto;
+  }
+}
+
+/* 印刷するのは食事表だけ */
+@media print {
+  .nav,
+  .actions {
+    display: none;
+  }
+
+  .app {
+    display: block;
+  }
+
+  .main {
+    padding: 0;
+  }
+
+  .sheet {
+    overflow: visible;
   }
 }

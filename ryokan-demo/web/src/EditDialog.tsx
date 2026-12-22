@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DINING_ROOMS, DINNER_TIMES, IN_ROOM_ROOMS } from './data/inn'
-import { dinnerPlace, FIELD_LABELS, remainingChecks, type Allergy, type Field, type Reservation } from './reservation'
+import { dinnerPlace, FIELD_LABELS, remainingChecks, yesNo, type Allergy, type Field, type Reservation } from './reservation'
 
 type Props = {
   reservation: Reservation
@@ -19,7 +19,6 @@ const MORE_FIELDS = ['kana', 'phone', 'prefecture', 'source', 'reservationNo', '
 
 const toNumber = (text: string) => (text === '' ? null : Number(text))
 const fromYesNo = (text: string) => (text === '' ? null : text === 'あり')
-const toYesNo = (value: boolean | null) => (value === null ? '' : value ? 'あり' : 'なし')
 
 function YesNoOptions() {
   return (
@@ -45,7 +44,8 @@ export default function EditDialog({ reservation, onSave, onClose }: Props) {
 
   /** 見出しつきの1項目。要確認なら黄色にして理由を添える。 */
   function field(name: Field, input: ReactNode) {
-    const check = checks.find((c) => c.field === name)
+    // 夕食が「あり」のときは、隣の「夕食の時間」のほうに出す
+    const check = checks.find((c) => c.field === name && !(name === 'dinner' && draft.dinner.served))
     return (
       <div className={`field${check ? ' field-check' : ''}`}>
         <label>
@@ -63,6 +63,7 @@ export default function EditDialog({ reservation, onSave, onClose }: Props) {
 
   const newAllergy: Allergy = { food: '', count: null, note: '' }
   const place = dinnerPlace(draft)
+  const dinnerCheck = checks.find((c) => c.field === 'dinner')
   const childrenCheck = checks.find((c) => c.field === 'children')
 
   return (
@@ -152,7 +153,7 @@ export default function EditDialog({ reservation, onSave, onClose }: Props) {
               {field(
                 'dinner',
                 <select
-                  value={toYesNo(draft.dinner.served)}
+                  value={yesNo(draft.dinner.served)}
                   onChange={(e) => {
                     const served = fromYesNo(e.target.value)
                     set({ dinner: { served, time: served ? draft.dinner.time : '' } })
@@ -162,7 +163,7 @@ export default function EditDialog({ reservation, onSave, onClose }: Props) {
                 </select>,
               )}
               {draft.dinner.served && (
-                <div className="field">
+                <div className={dinnerCheck ? 'field field-check' : 'field'}>
                   <label>
                     <span>夕食の時間</span>
                     <select
@@ -175,13 +176,14 @@ export default function EditDialog({ reservation, onSave, onClose }: Props) {
                       ))}
                     </select>
                   </label>
+                  {dinnerCheck && <p className="reason">要確認：{dinnerCheck.reason}</p>}
                   <p className="sub">場所：{place}</p>
                 </div>
               )}
               {field(
                 'breakfast',
                 <select
-                  value={toYesNo(draft.breakfast)}
+                  value={yesNo(draft.breakfast)}
                   onChange={(e) => set({ breakfast: fromYesNo(e.target.value) })}
                 >
                   <YesNoOptions />
@@ -190,7 +192,7 @@ export default function EditDialog({ reservation, onSave, onClose }: Props) {
               {field(
                 'allergies',
                 <select
-                  value={toYesNo(draft.allergies && draft.allergies.length > 0)}
+                  value={yesNo(draft.allergies && draft.allergies.length > 0)}
                   onChange={(e) => {
                     const has = fromYesNo(e.target.value)
                     set({ allergies: has === null ? null : has ? [newAllergy] : [] })

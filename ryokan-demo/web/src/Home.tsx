@@ -1,20 +1,20 @@
+import type { Screen } from './App'
 import { INN_NAME, TODAY } from './data/inn'
-import { childCount, formatDate, type Reservation } from './reservation'
+import { mealsOf } from './meals'
+import { formatDate, type Reservation } from './reservation'
 
 type Props = {
-  ledger: Reservation[]
+  bookings: Reservation[]
+  waiting: number
   onReset: () => void
-  onOpenLedger: () => void
+  onOpen: (screen: Screen) => void
 }
 
-export default function Home({ ledger, onReset, onOpenLedger }: Props) {
-  const arrivals = ledger.filter((r) => r.stayDate === TODAY)
-  const adults = arrivals.reduce((sum, r) => sum + (r.adults ?? 0), 0)
-  const children = arrivals.reduce((sum, r) => sum + childCount(r), 0)
-  const unchecked = ledger.filter((r) => r.checks.length > 0).length
+export default function Home({ bookings, waiting, onReset, onOpen }: Props) {
+  const { dinnerAdults, dinnerChildren } = mealsOf(bookings, TODAY)
 
   function reset() {
-    if (window.confirm('台帳を最初のサンプルに戻します。直した内容は消えます。')) onReset()
+    if (window.confirm('最初のサンプルに戻します。確認した内容は消えます。')) onReset()
   }
 
   return (
@@ -29,29 +29,34 @@ export default function Home({ ledger, onReset, onOpenLedger }: Props) {
         </button>
       </header>
 
-      <section className="figure">
-        <h2>今日の到着</h2>
+      <section className={waiting > 0 ? 'figure figure-check' : 'figure'}>
+        <h2>まだ打ち込んでいない電話・メール</h2>
         <p className="figure-number">
-          {arrivals.length}
-          <small>件</small> {adults + children}
-          <small>人</small>
-        </p>
-        <p className="sub">
-          大人{adults}人・子ども{children}人
-        </p>
-      </section>
-
-      <section className={unchecked > 0 ? 'figure figure-check' : 'figure'}>
-        <h2>要確認が残っている予約</h2>
-        <p className="figure-number">
-          {unchecked}
+          {waiting}
           <small>件</small>
         </p>
       </section>
 
-      <button type="button" className="button button-main" onClick={onOpenLedger}>
-        宿泊台帳を見る
-      </button>
+      <section className="figure">
+        <h2>今日の夕食</h2>
+        <p className="figure-number">
+          {dinnerAdults + dinnerChildren}
+          <small>人分</small>
+        </p>
+        <p className="sub">
+          大人の料理{dinnerAdults}・お子様料理{dinnerChildren}
+        </p>
+      </section>
+
+      {waiting > 0 ? (
+        <button type="button" className="button button-main" onClick={() => onOpen('電話・メール')}>
+          電話・メールを確認する
+        </button>
+      ) : (
+        <button type="button" className="button button-main" onClick={() => onOpen('調理場の食事表')}>
+          調理場の食事表を見る
+        </button>
+      )}
     </>
   )
 }

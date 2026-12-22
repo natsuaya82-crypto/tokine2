@@ -2,7 +2,7 @@ import type { Reservation } from '../reservation'
 import { TODAY } from './inn'
 
 /** 書いていない値は作らず、空のままにする。 */
-const blank: Reservation = {
+export const blank: Reservation = {
   id: '',
   reservationNo: '',
   source: '',
@@ -24,8 +24,11 @@ const blank: Reservation = {
   checks: [],
 }
 
-/** 最初から台帳に入っている予約。 */
-export const SEED: Reservation[] = [
+/**
+ * 宿のシステムにすでに入っている予約。
+ * 後ろの4件は reservations.csv と同じ中身で、備考の文からアレルギーや食事の希望を拾ってある。
+ */
+export const SYSTEM: Reservation[] = [
   {
     ...blank,
     id: 'seed-1',
@@ -97,5 +100,73 @@ export const SEED: Reservation[] = [
     allergies: [],
     source: 'メール',
     checks: [{ field: 'arrival', reason: '到着時刻をまだ聞いていません' }],
+  },
+  {
+    ...blank,
+    id: 'R-1001',
+    reservationNo: 'R-1001',
+    source: '予約サイトA',
+    nights: 1,
+    name: '佐々木 一郎',
+    kana: 'ササキ イチロウ',
+    phone: '000-0000-0001',
+    prefecture: '福岡県',
+    adults: 2,
+    dinner: { served: true, time: '' },
+    breakfast: true,
+    arrival: '15:30',
+    total: 38000,
+  },
+  {
+    ...blank,
+    id: 'R-1002',
+    reservationNo: 'R-1002',
+    source: '予約サイトB',
+    nights: 2,
+    name: '高橋 美咲',
+    kana: 'タカハシ ミサキ',
+    phone: '000-0000-0002',
+    prefecture: '佐賀県',
+    adults: 2,
+    children: { adultMeal: 0, childMeal: 0, noMeal: 1 },
+    dinner: { served: true, time: '' },
+    breakfast: true,
+    total: 52000,
+    remarks: '子ども（4歳）は食事なし・布団あり',
+  },
+  {
+    ...blank,
+    id: 'R-1003',
+    reservationNo: 'R-1003',
+    source: '予約サイトA',
+    nights: 1,
+    name: '中村 健',
+    kana: 'ナカムラ ケン',
+    phone: '000-0000-0003',
+    prefecture: '熊本県',
+    adults: 3,
+    dinner: { served: true, time: '19:00' },
+    breakfast: true,
+    allergies: [{ food: 'えび・かに', count: 1, note: '' }],
+    arrival: '17:00',
+    total: 57000,
+    remarks: '同行者1名えび・かにアレルギーあり。夕食は19時希望',
+  },
+  {
+    ...blank,
+    id: 'R-1004',
+    reservationNo: 'R-1004',
+    source: '予約サイトB',
+    stayDate: '2027-01-17',
+    nights: 1,
+    name: '小林 由美',
+    kana: 'コバヤシ ユミ',
+    phone: '000-0000-0004',
+    prefecture: '山口県',
+    adults: 2,
+    dinner: { served: false, time: '' },
+    breakfast: true,
+    arrival: '16:00',
+    total: 22000,
   },
 ]

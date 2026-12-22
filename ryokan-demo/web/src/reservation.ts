@@ -6,7 +6,7 @@ export type Allergy = {
   note: string
 }
 
-/** 台帳の1行。空文字と null は「まだ分からない」。 */
+/** 予約1件。空文字と null は「まだ分からない」。 */
 export type Reservation = {
   id: string
   reservationNo: string
@@ -89,6 +89,29 @@ export function duplicateIds(list: Reservation[]): Set<string> {
     groups.set(key, [...(groups.get(key) ?? []), r.id])
   }
   return new Set([...groups.values()].filter((ids) => ids.length > 1).flat())
+}
+
+export const yesNo = (value: boolean | null) => (value === null ? '' : value ? 'あり' : 'なし')
+
+export function allergyText({ allergies }: Reservation): string {
+  if (!allergies) return ''
+  if (allergies.length === 0) return 'なし'
+  return allergies
+    .map((a) => a.food + (a.count ? `（${a.count}名）` : '') + (a.note ? ` ${a.note}` : ''))
+    .join('、')
+}
+
+export function childrenText({ children: c }: Reservation): string {
+  const parts = [
+    c.adultMeal && `${c.adultMeal}名（大人と同じ料理）`,
+    c.childMeal && `${c.childMeal}名（お子様料理）`,
+    c.noMeal && `${c.noMeal}名（食事なし）`,
+  ].filter(Boolean)
+  return parts.join('、') || 'なし'
+}
+
+export function dinnerText({ dinner }: Reservation): string {
+  return dinner.served ? `あり　${dinner.time || '時間未定'}` : yesNo(dinner.served)
 }
 
 export function formatDate(date: string, withYear = false): string {
