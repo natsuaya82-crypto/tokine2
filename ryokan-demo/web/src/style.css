@@ -5,10 +5,18 @@
   --line: #d5dad6;
   --green: #2f5d46;
   --bg: #ffffff;
+  --head: #eef1ee;
+  --check: #ffe97a;
+  --red: #b3261e;
+  --red-bg: #fdeceb;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {
@@ -33,8 +41,344 @@ h1 {
   font-size: 24px;
 }
 
+h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+p {
+  margin: 0;
+}
+
+.sub {
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.alert {
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+/* ボタンと入力欄 */
+.button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button-main {
+  border-color: var(--green);
+  background: var(--green);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #8b948e;
+  border-radius: 0;
+  appearance: none;
+  background-color: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+/* 日付と時刻の欄だけ背が高くなるのを防ぐ */
+input {
+  height: 44px;
+}
+
+select {
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f2421' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* ホーム */
+.home-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.home-head h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.4;
+}
+
+.figure {
+  max-width: 560px;
+  margin-bottom: 24px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.figure-number {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.figure-number small {
+  margin: 0 12px 0 4px;
+  font-size: 18px;
+}
+
+.figure-check {
+  padding: 16px;
+  border-top: 0;
+  background: var(--check);
+}
+
+/* 宿泊台帳 */
+.filter {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter label {
+  font-size: 14px;
+}
+
+.filter input {
+  display: block;
+  width: 170px;
+}
+
+.sheet {
+  max-width: 100%;
+  margin: 8px 0;
+  overflow-x: auto;
+  border: 1px solid #a9b2ac;
+}
+
+.sheet table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.sheet th,
+.sheet td {
+  height: 48px;
+  padding: 6px 12px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  text-align: left;
+}
+
+.sheet th {
+  height: 40px;
+  border-color: #c3cac5;
+  background: var(--head);
+  font-size: 14px;
+}
+
+.sheet tr > :last-child {
+  border-right: 0;
+}
+
+.sheet tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 横に動かしても、部屋と代表者は左に残す */
+.sheet tr > :nth-child(1),
+.sheet tr > :nth-child(2) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.sheet tr > :nth-child(1) {
+  width: 60px;
+  min-width: 60px;
+}
+
+.sheet tr > :nth-child(2) {
+  left: 60px;
+  border-right-color: #a9b2ac;
+}
+
+.sheet tbody tr {
+  cursor: pointer;
+}
+
+.sheet tbody tr:hover td {
+  background: #f2f7f4;
+}
+
+.sheet td.number {
+  text-align: right;
+}
+
+.sheet tbody tr.duplicate td {
+  background: var(--red-bg);
+}
+
+.sheet tbody tr td.check {
+  background: var(--check);
+  font-weight: 700;
+}
+
+.row-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.duplicate-note {
+  display: block;
+  color: var(--red);
+  font-size: 13px;
+}
+
+/* 予約を直す画面。スマホは全面、PCは右側に出す。 */
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
+.dialog form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.dialog h2 {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 20px;
+}
+
+.dialog-body {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.dialog section {
+  margin-bottom: 28px;
+}
+
+.dialog h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.dialog label {
+  display: block;
+}
+
+.dialog label > span {
+  display: block;
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.fields-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fields-3 label > span {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.field-check {
+  background: var(--check);
+  outline: 8px solid var(--check);
+}
+
+.dialog .field-check label > span,
+.reason {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.allergy {
+  display: grid;
+  grid-template-columns: 1fr 72px auto;
+  align-items: end;
+  gap: 8px;
+  margin: 14px 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+}
+
+.allergy-note {
+  grid-column: 1 / 3;
+}
+
+.dialog summary {
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
 .nav {
   position: fixed;
+  z-index: 2;
   inset: auto 0 0 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -94,6 +438,12 @@ h1 {
   }
 
   .main {
+    min-width: 0;
     padding: 32px 40px;
+  }
+
+  .dialog {
+    width: 560px;
+    margin-left: auto;
   }
 }

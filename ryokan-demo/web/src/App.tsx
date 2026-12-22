@@ -1,17 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { INN_NAME } from './data/inn'
+import { SEED } from './data/seed'
+import Home from './Home'
+import Ledger from './Ledger'
+import type { Reservation } from './reservation'
+import { loadLedger, saveLedger } from './storage'
 
 const SCREENS = ['ホーム', '予約の取り込み', '宿泊台帳', '今日の帳票'] as const
 type Screen = (typeof SCREENS)[number]
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('ホーム')
-  const [api, setApi] = useState<'確認中' | 'つながっています' | 'つながりません'>('確認中')
+  const [ledger, setLedger] = useState(loadLedger)
+  const [saveFailed, setSaveFailed] = useState(false)
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => setApi(r.ok ? 'つながっています' : 'つながりません'))
-      .catch(() => setApi('つながりません'))
-  }, [])
+  function update(next: Reservation[]) {
+    setLedger(next)
+    setSaveFailed(!saveLedger(next))
+  }
 
   return (
     <div className="app">
@@ -28,15 +34,15 @@ export default function App() {
         ))}
       </nav>
       <main className="main">
-        <p className="inn">みどり屋</p>
-        <h1>{screen}</h1>
+        {saveFailed && <p className="alert">このブラウザに保存できませんでした。閉じると直した内容が消えます。</p>}
         {screen === 'ホーム' ? (
-          <>
-            <p>2027年1月16日（土）</p>
-            <p>サーバー：{api}</p>
-          </>
+          <Home ledger={ledger} onReset={() => update(SEED)} onOpenLedger={() => setScreen('宿泊台帳')} />
         ) : (
-          <p>準備中</p>
+          <>
+            <p className="inn">{INN_NAME}</p>
+            <h1>{screen}</h1>
+            {screen === '宿泊台帳' ? <Ledger ledger={ledger} onChange={update} /> : <p>準備中</p>}
+          </>
         )}
       </main>
     </div>

@@ -5,6 +5,9 @@
 - `web/` … 画面（React + Vite + TypeScript）
 - `api/` … API（Python + FastAPI）。ビルドした画面もここから配る
 
+`web/src/data/` にサンプルがある。`seed.ts` は最初から台帳に入っている予約、CSVとテキストは取り込み用の見本（画面からはまだ使っていない）。
+直した台帳はそのブラウザの中（localStorage）だけに残る。ホームの「サンプルに戻す」で最初に戻る。
+
 tokinets.com には載らない（リポジトリ直下の `.vercelignore` で外している）。
 
 ## 手元で動かす
