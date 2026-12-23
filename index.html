@@ -31,6 +31,10 @@ h1 i{font-style:normal;display:inline-block;animation:hop .55s cubic-bezier(.3,1
 .stage .sh{height:4.2%;background:radial-gradient(50% 50% at 50% 50%,#240403f0 0,#24040399 45%,#24040300 100%)}
 .stage>*{position:absolute;height:auto;max-width:none}.lap>img:first-child{width:100%}.lap .v{position:absolute;left:14.7%;top:4%;width:74%;height:53.6%;object-fit:cover}
 
+/* お知らせ */
+.nws{background:#fff;padding:clamp(40px,4vw,56px) 0}.nws a{display:grid;grid-template-columns:auto auto 1fr;gap:0 40px;align-items:baseline}.nws h2{font-weight:700;font-size:24px;line-height:1.5}.nws time{font-weight:700;color:var(--r)}.nws p{font-weight:700;font-size:18px;line-height:1.8;word-break:auto-phrase}.nws a:hover p{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:860px){.nws a{grid-template-columns:1fr auto;gap:12px 20px}.nws p{grid-column:1/-1;font-size:17px}}
+
 /* 帯と見出し */
 .bd{padding:clamp(90px,9vw,140px) 0;position:relative}
 .red{background:var(--r);color:#fff}.deep{background:var(--deep);color:#fff}
@@ -124,6 +128,7 @@ button.b{border:0;cursor:pointer;font-family:inherit;background:var(--r)}button.
 <div class="hd"><h1><span><i class="" style="--d:0">中</i><i class="" style="--d:1">小</i><i class="" style="--d:2">企</i><i class="" style="--d:3">業</i><i class="s" style="--d:4">の</i></span><span><i class="" style="--d:5">業</i><i class="" style="--d:6">務</i><i class="" style="--d:7">改</i><i class="" style="--d:8">善</i><i class="s" style="--d:9">と</i><b><i class="" style="--d:10">A</i><i class="" style="--d:11">I</i></b><i class="" style="--d:12">導</i><i class="" style="--d:13">入</i></span></h1>
 <p>何から手をつければいいか、決まっていなくても大丈夫です。<br>お話を伺うところから導入後の保守まで、九州を中心にお引き受けしています。</p><a class="b" href="#contact">無料で相談する<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
 <div class="stage"><img class="bg" src="img/town.webp" alt=""><span class="sh" style="left:77.68%;bottom:9.40%;width:15.64%;z-index:2"></span><img src="img/truck.webp" alt="" style="left:77%;bottom:10.5%;width:17%;z-index:2"><span class="sh" style="left:36.96%;bottom:8.40%;width:10.58%;z-index:2"></span><img src="img/files.webp" alt="" style="left:36.5%;bottom:9.5%;width:11.5%;z-index:2"><span class="sh" style="left:48.58%;bottom:5.40%;width:8.83%;z-index:3"></span><img src="img/carp.webp" alt="" style="left:48.2%;bottom:6.5%;width:9.6%;z-index:3"><span class="sh" style="left:54%;bottom:5.2%;width:31%;z-index:4"></span><div class="lap" style="left:53.5%;bottom:6.5%;width:32%;z-index:4"><img src="img/pc.webp" alt=""><img class="v" src="img/es-road.webp" alt=""></div><img src="img/run0.webp" alt="" style="left:63%;bottom:2.2%;width:15%;z-index:6"><span class="sh" style="left:86.38%;bottom:3.90%;width:8.83%;z-index:5"></span><img src="img/apron.webp" alt="" style="left:86%;bottom:5%;width:9.6%;z-index:5;scale:-1 1"><span class="sh" style="left:30.38%;bottom:2.90%;width:8.65%;z-index:5"></span><img src="img/office.webp" alt="" style="left:30%;bottom:4%;width:9.4%;z-index:5"></div></section>
+<section class="nws" id="news"><div class="w"><a href="https://tokinets.com/game/ekiden-spirits"><h2>お知らせ</h2><time datetime="2026-12-22">2026.12.22</time><p>刻音のゲーム『駅伝スピリッツ』がgamebizとAppMediaで紹介されました</p></a></div></section>
 <section class="bd red" id="services"><div class="w"><div class="sh"><p class="lb">SERVICE</p><h2>サービス</h2><p class="sb">作業の整理からAIの導入、ツールづくり、ホームページまで</p></div>
 <div class="c3">
 <article><img src="img/files.webp" alt=""><h3>業務改善とAI導入</h3><p>作業の手順とかかっている時間を伺い、どこから手をつけるかを整理します。ChatGPTやClaudeを社内で使える状態にし、毎日くり返している入力や集計は自動にします。</p></article>
